@@ -3214,3 +3214,86 @@ html.no-gsap .timeline-dot {
     background-position: 200% 0;
   }
 }
+body.is-home .home-featured {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+body.is-home .home-featured-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 0.25rem;
+}
+body.is-home .home-featured-head h2 {
+  font-size: 1.25rem;
+}
+body.is-home .home-featured-head a {
+  color: var(--secondary-text-color);
+  font-size: 0.95rem;
+}
+body.is-home .home-featured-head a:hover {
+  color: var(--text-color);
+}
+body.is-home .home-featured-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+body.is-home .home-featured-card {
+  --featured-accent: #0f766e;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  border-radius: 1.5rem;
+  border: 1px solid var(--shadow-color1);
+  border-top: 3px solid var(--featured-accent);
+  background: var(--secondary-color);
+  box-shadow: 0 10px 30px var(--shadow-color2);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+body.is-home .home-featured-omni {
+  --featured-accent: #b45309;
+}
+html[data-theme='dark'] body.is-home .home-featured-omni {
+  --featured-accent: #f1b67a;
+}
+html[data-theme='dark'] body.is-home .home-featured-welcome {
+  --featured-accent: #80d5b6;
+}
+body.is-home .home-featured-card:hover {
+  color: var(--text-color);
+  transform: translateY(-3px);
+  box-shadow: 0 16px 36px var(--shadow-color1);
+}
+body.is-home .home-featured-no {
+  font-weight: 700;
+  color: var(--featured-accent);
+}
+body.is-home .home-featured-card h3 {
+  font-size: 1.5rem;
+}
+body.is-home .home-featured-card p {
+  color: var(--secondary-text-color);
+  line-height: 1.7;
+}
+body.is-home .home-featured-meta {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--featured-accent);
+}
+@media (max-width: 768px) {
+  body.is-home .home-featured-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  body.is-home .home-featured-card {
+    transition: none;
+  }
+}

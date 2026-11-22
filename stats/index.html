@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
   <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -9,8 +9,11 @@
     rel="stylesheet"
     href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.min.css" />
   <!-- favicon -->
-  <link rel="shortcut icon" href="/images/favicon.ico">
-<link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" type="image/png" href="/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="/css/style.css?v=20261122">
 
 
   <!-- activeTitle -->
@@ -30,8 +33,8 @@
   </script>
 
   <!-- 引入 GSAP 核心库及 ScrollTrigger 插件 -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 
   <!-- 加载JS文件 -->
   
@@ -39,14 +42,14 @@
 <script src="/js/iconfont.js"></script>
 <script src="/js/header.js"></script>
 
-<meta name="generator" content="Hexo 8.1.1"></head>
+<meta name="generator" content="Hexo 8.1.1"><meta name="description" content="touyoutaaa 的个人博客：Rust 后端、系统设计与 AI 工程实践，以及工业边缘与具身机器人项目记录。" /></head>
 
   <body class="">
     <div id="swiper-container">
-  <img src="/images/swiper.png" alt="轮播图" />
+  <img src="/images/hero-1920.jpg" srcset="/images/hero-960.jpg 960w, /images/hero-1920.jpg 1920w" sizes="100vw" alt="" fetchpriority="high" decoding="async" />
   <div class="shadow"></div>
   <div class="hero-copy">
-    <p class="hero-kicker">HOME</p>
+    <p class="hero-kicker">STATS</p>
     <h1 class="hero-title" data-typewriter="Love Life Love Coding Love You" aria-label="Love Life Love Coding Love You">
     </h1>
   </div>
@@ -99,11 +102,11 @@
 
 <!-- Serialize Hexo Posts data for the client side D3 visualization -->
 <script id="posts-data" type="application/json">
-  [{"title":"ros2 通识","path":"/2026/09/05/%E9%80%9A%E8%AF%86/","date":"2026-09-05","year":"2026","categories":[],"tags":["ROS2"]},{"title":"从问题出发学Agent","path":"/2026/06/28/%E4%BB%8E%E9%97%AE%E9%A2%98%E5%87%BA%E5%8F%91%E5%AD%A6Agent/","date":"2026-06-28","year":"2026","categories":[],"tags":[]},{"title":"[算法]动态规划","path":"/2026/06/21/%E7%AE%97%E6%B3%95-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/","date":"2026-06-21","year":"2026","categories":[],"tags":["算法"]},{"title":"[算法]滑动窗口","path":"/2026/06/17/%E7%AE%97%E6%B3%95-%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3/","date":"2026-06-17","year":"2026","categories":[],"tags":["算法"]},{"title":"[算法]二分查找","path":"/2026/06/17/%E7%AE%97%E6%B3%95-%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/","date":"2026-06-17","year":"2026","categories":[],"tags":["算法"]},{"title":"排序算法","path":"/2026/06/14/%E6%8E%92%E5%BA%8F%E7%AE%97%E6%B3%95/","date":"2026-06-14","year":"2026","categories":[],"tags":["算法"]},{"title":"用 Rust 的类型系统，搭一个诊断平台[RustTraining]","path":"/2026/05/11/%E7%94%A8-Rust-%E7%9A%84%E7%B1%BB%E5%9E%8B%E7%B3%BB%E7%BB%9F%EF%BC%8C%E6%90%AD%E4%B8%80%E4%B8%AA%E8%AF%8A%E6%96%AD%E5%B9%B3%E5%8F%B0-RustTraining/","date":"2026-05-11","year":"2026","categories":[],"tags":["Rust","RustTraining"]},{"title":"从零构建大语言模型","path":"/2026/05/05/%E4%BB%8E%E9%9B%B6%E6%9E%84%E5%BB%BA%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/","date":"2026-05-05","year":"2026","categories":[],"tags":["NLP"]},{"title":"分治的边界","path":"/2026/05/04/%E5%88%86%E6%B2%BB%E7%9A%84%E8%BE%B9%E7%95%8C/","date":"2026-05-04","year":"2026","categories":[],"tags":["架构设计"]},{"title":"Rust业务开发最佳实践","path":"/2026/04/20/Rust%E4%B8%9A%E5%8A%A1%E5%BC%80%E5%8F%91%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5/","date":"2026-04-20","year":"2026","categories":[],"tags":["Rust","架构设计"]},{"title":"RAG概览","path":"/2026/04/20/RAG%E6%A6%82%E8%A7%88/","date":"2026-04-20","year":"2026","categories":[],"tags":["AI"]},{"title":"哲学——为什么类型分析胜过测试[RustTraining]","path":"/2026/04/20/%E5%93%B2%E5%AD%A6%E2%80%94%E2%80%94%E4%B8%BA%E4%BB%80%E4%B9%88%E7%B1%BB%E5%9E%8B%E5%88%86%E6%9E%90%E8%83%9C%E8%BF%87%E6%B5%8B%E8%AF%95/","date":"2026-04-20","year":"2026","categories":[],"tags":["Rust","RustTraining"]}]
+  [{"title":"DeepSeek 推理框架 DeepInfer：一次请求是怎样变成答案的？","path":"/2026/10/25/deepseek-deepinfer/","date":"2026-10-25","year":"2026","categories":[],"tags":["AI"]},{"title":"ros2 通识","path":"/2026/09/05/%E9%80%9A%E8%AF%86/","date":"2026-09-05","year":"2026","categories":[],"tags":["ROS2"]},{"title":"从问题出发学Agent","path":"/2026/06/28/%E4%BB%8E%E9%97%AE%E9%A2%98%E5%87%BA%E5%8F%91%E5%AD%A6Agent/","date":"2026-06-28","year":"2026","categories":[],"tags":[]},{"title":"[算法]动态规划","path":"/2026/06/21/%E7%AE%97%E6%B3%95-%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92/","date":"2026-06-21","year":"2026","categories":[],"tags":["算法"]},{"title":"[算法]滑动窗口","path":"/2026/06/17/%E7%AE%97%E6%B3%95-%E6%BB%91%E5%8A%A8%E7%AA%97%E5%8F%A3/","date":"2026-06-17","year":"2026","categories":[],"tags":["算法"]},{"title":"[算法]二分查找","path":"/2026/06/17/%E7%AE%97%E6%B3%95-%E4%BA%8C%E5%88%86%E6%9F%A5%E6%89%BE/","date":"2026-06-17","year":"2026","categories":[],"tags":["算法"]},{"title":"排序算法","path":"/2026/06/14/%E6%8E%92%E5%BA%8F%E7%AE%97%E6%B3%95/","date":"2026-06-14","year":"2026","categories":[],"tags":["算法"]},{"title":"用 Rust 的类型系统，搭一个诊断平台[RustTraining]","path":"/2026/05/11/%E7%94%A8-Rust-%E7%9A%84%E7%B1%BB%E5%9E%8B%E7%B3%BB%E7%BB%9F%EF%BC%8C%E6%90%AD%E4%B8%80%E4%B8%AA%E8%AF%8A%E6%96%AD%E5%B9%B3%E5%8F%B0-RustTraining/","date":"2026-05-11","year":"2026","categories":[],"tags":["Rust","RustTraining"]},{"title":"从零构建大语言模型","path":"/2026/05/05/%E4%BB%8E%E9%9B%B6%E6%9E%84%E5%BB%BA%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B/","date":"2026-05-05","year":"2026","categories":[],"tags":["NLP"]},{"title":"分治的边界","path":"/2026/05/04/%E5%88%86%E6%B2%BB%E7%9A%84%E8%BE%B9%E7%95%8C/","date":"2026-05-04","year":"2026","categories":[],"tags":["架构设计"]},{"title":"Rust业务开发最佳实践","path":"/2026/04/20/Rust%E4%B8%9A%E5%8A%A1%E5%BC%80%E5%8F%91%E6%9C%80%E4%BD%B3%E5%AE%9E%E8%B7%B5/","date":"2026-04-20","year":"2026","categories":[],"tags":["Rust","架构设计"]},{"title":"RAG概览","path":"/2026/04/20/RAG%E6%A6%82%E8%A7%88/","date":"2026-04-20","year":"2026","categories":[],"tags":["AI"]},{"title":"哲学——为什么类型分析胜过测试[RustTraining]","path":"/2026/04/20/%E5%93%B2%E5%AD%A6%E2%80%94%E2%80%94%E4%B8%BA%E4%BB%80%E4%B9%88%E7%B1%BB%E5%9E%8B%E5%88%86%E6%9E%90%E8%83%9C%E8%BF%87%E6%B5%8B%E8%AF%95/","date":"2026-04-20","year":"2026","categories":[],"tags":["Rust","RustTraining"]}]
 </script>
 
 <script id="projects-data" type="application/json">
-  [{"title":"Personal Dashboard","path":"/projects/personal-dashboard/index.html","date":"2026-06-16","tags":["Frontend","Dashboard","Visualization"],"summary":""},{"title":"Rust Service Kit","path":"/projects/rust-service-kit/index.html","date":"2026-06-16","tags":["Rust","Backend","Infra"],"summary":""},{"title":"AI Prompt Lab","path":"/projects/ai-prompt-lab/index.html","date":"2026-06-16","tags":["AI","Prompt","Workflow"],"summary":""}]
+  [{"title":"OmniCraft · 加工监控与反控","path":"/projects/#omnicraft","date":"2026-10-04","tags":["Rust","工业边缘","实时系统"],"summary":"CNC 机床数据采集、过程对齐、实时判定与倍率反控的闭环系统。"},{"title":"Welcome · 具身迎宾机器人","path":"/projects/#welcome","date":"2026-11-13","tags":["Rust","具身智能","LLM"],"summary":"语音 + 视觉 + 动作协同的展厅迎宾导购机器人。"}]
 </script>
 
 <!-- Serialize taxonomies URLs for navigation -->

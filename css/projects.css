@@ -1,0 +1,361 @@
+/* 项目页（/projects/）独立样式：复用 style.css 的主题变量，不覆盖全站规则 */
+.pj {
+  --pj-accent: #0f766e;
+  --pj-accent-soft: rgba(15,118,110,0.1);
+  --pj-line: var(--shadow-color1);
+  --pj-card: var(--main-color);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4.5rem;
+  padding: 1rem 0 3rem;
+  line-height: 1.75;
+}
+.pj-omni { --pj-accent: #b45309; --pj-accent-soft: rgba(217,119,6,0.11); }
+.pj-welcome { --pj-accent: #0f766e; --pj-accent-soft: rgba(13,148,136,0.11); }
+html[data-theme='dark'] .pj-omni { --pj-accent: #f1b67a; --pj-accent-soft: rgba(241,182,122,0.1); }
+html[data-theme='dark'] .pj-welcome { --pj-accent: #80d5b6; --pj-accent-soft: rgba(128,213,182,0.1); }
+
+.pj-kicker {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--secondary-text-color);
+}
+
+/* 引言 */
+.pj-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  gap: 2.5rem;
+  align-items: end;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid var(--pj-line);
+}
+.pj-intro h1 {
+  margin-top: 0.6rem;
+  font-size: clamp(2rem, 4.4vw, 3.2rem);
+  line-height: 1.2;
+}
+.pj-intro p {
+  margin-top: 1rem;
+  max-width: 40rem;
+  color: var(--secondary-text-color);
+  font-size: 1.05rem;
+}
+.pj-index {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.pj-index a {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--pj-line);
+  border-radius: 1rem;
+  background: var(--pj-card);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.pj-index a:hover {
+  color: var(--text-color);
+  border-color: var(--pj-accent);
+  transform: translateX(4px);
+}
+.pj-index-no {
+  font-weight: 700;
+  color: var(--pj-accent);
+  font-variant-numeric: tabular-nums;
+}
+.pj-index-name { font-weight: 700; }
+.pj-index-name small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--secondary-text-color);
+}
+.pj-index-arrow { color: var(--secondary-text-color); }
+
+/* 单个项目 */
+.pj-project {
+  display: flex;
+  flex-direction: column;
+  gap: 2.2rem;
+  scroll-margin-top: 5rem;
+}
+.pj-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 1.4rem;
+}
+.pj-no {
+  grid-row: span 3;
+  font-size: clamp(2.6rem, 6vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--pj-accent);
+  font-variant-numeric: tabular-nums;
+}
+.pj-head h2 {
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  line-height: 1.2;
+}
+.pj-head h2 span {
+  margin-left: 0.5rem;
+  font-size: 0.55em;
+  font-weight: 400;
+  color: var(--secondary-text-color);
+}
+.pj-lede {
+  margin-top: 0.6rem;
+  max-width: 46rem;
+  font-size: 1.08rem;
+}
+.pj-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.pj-meta span {
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: var(--pj-accent-soft);
+  color: var(--pj-accent);
+  font-size: 0.85rem;
+}
+.pj-meta span.pj-meta-plain {
+  background: transparent;
+  border: 1px solid var(--pj-line);
+  color: var(--secondary-text-color);
+}
+
+/* 数字 */
+.pj-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--pj-line);
+  border-radius: 1.25rem;
+  background: var(--pj-card);
+  overflow: hidden;
+}
+.pj-stat {
+  padding: 1.2rem 1.3rem;
+  border-left: 1px solid var(--pj-line);
+}
+.pj-stat:first-child { border-left: 0; }
+.pj-stat b {
+  display: block;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.2;
+  color: var(--pj-accent);
+  font-variant-numeric: tabular-nums;
+}
+.pj-stat span {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.88rem;
+  color: var(--secondary-text-color);
+  line-height: 1.5;
+}
+
+/* 主干流程 */
+.pj-flow-wrap h3,
+.pj-block h3 {
+  margin-bottom: 1rem;
+  font-size: 1.15rem;
+}
+.pj-flow {
+  list-style: none;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  counter-reset: flow;
+}
+.pj-flow li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--pj-line);
+  border-radius: 0.9rem;
+  background: var(--pj-card);
+}
+.pj-flow li + li { margin-left: 1.6rem; }
+.pj-flow li + li::before {
+  content: '→';
+  position: absolute;
+  left: -1.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--pj-accent);
+  font-weight: 700;
+}
+.pj-flow b {
+  display: block;
+  font-size: 1rem;
+}
+.pj-flow span {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--secondary-text-color);
+}
+.pj-flow li.pj-flow-core {
+  border-color: var(--pj-accent);
+  background: var(--pj-accent-soft);
+}
+.pj-flow-note {
+  margin-top: 0.8rem;
+  font-size: 0.9rem;
+  color: var(--secondary-text-color);
+}
+
+/* 两栏：我的工作 / 系统设计 */
+.pj-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.pj-block {
+  padding: 1.5rem 1.6rem;
+  border: 1px solid var(--pj-line);
+  border-radius: 1.25rem;
+  background: var(--pj-card);
+}
+.pj-block.pj-mine { border-top: 3px solid var(--pj-accent); }
+.pj-block h3 small {
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--secondary-text-color);
+}
+.pj-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.pj-list li {
+  position: relative;
+  padding-left: 1.1rem;
+}
+.pj-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--pj-accent);
+}
+.pj-list b { font-weight: 700; }
+.pj-list span {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--secondary-text-color);
+}
+
+/* 难点：问题 → 做法 */
+.pj-cases {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.pj-case {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.25rem 1.3rem;
+  border: 1px solid var(--pj-line);
+  border-radius: 1.1rem;
+  background: var(--pj-card);
+}
+.pj-case h4 { font-size: 1.02rem; line-height: 1.45; }
+.pj-case p {
+  font-size: 0.92rem;
+  color: var(--secondary-text-color);
+}
+.pj-case p b {
+  color: var(--text-color);
+  font-weight: 700;
+}
+.pj-case-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--pj-accent);
+}
+
+/* 底部动作 */
+.pj-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+.pj-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--pj-accent);
+  color: var(--pj-accent);
+  font-weight: 700;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.pj-btn:hover,
+.pj-btn:focus-visible {
+  background: var(--pj-accent);
+  color: var(--secondary-color);
+}
+.pj-related {
+  font-size: 0.92rem;
+  color: var(--secondary-text-color);
+}
+.pj-related a {
+  color: var(--text-color);
+  border-bottom: 1px dashed var(--secondary-text-color);
+}
+.pj-related a:hover { color: var(--pj-accent); border-color: var(--pj-accent); }
+
+.pj-footnote {
+  padding-top: 2rem;
+  border-top: 1px solid var(--pj-line);
+  font-size: 0.85rem;
+  color: var(--secondary-text-color);
+}
+
+@media (max-width: 960px) {
+  .pj-intro,
+  .pj-split { grid-template-columns: 1fr; }
+  .pj-cases { grid-template-columns: 1fr; }
+  .pj-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pj-stat:nth-child(3) { border-left: 0; }
+  .pj-stat:nth-child(n+3) { border-top: 1px solid var(--pj-line); }
+  .pj-flow { flex-direction: column; }
+  .pj-flow li + li { margin: 1.4rem 0 0; }
+  .pj-flow li + li::before {
+    content: '↓';
+    left: 1rem;
+    top: -1.3rem;
+    transform: none;
+  }
+}
+@media (max-width: 768px) {
+  .pj { gap: 3.5rem; }
+  .pj-head { grid-template-columns: 1fr; }
+  .pj-no { grid-row: auto; font-size: 2.2rem; margin-bottom: 0.4rem; }
+  .pj-block { padding: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pj-index a, .pj-btn { transition: none; }
+}
