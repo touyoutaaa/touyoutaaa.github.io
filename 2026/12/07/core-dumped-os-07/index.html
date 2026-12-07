@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<!-- 字体 (霞鹜文楷 LXGW WenKai Webfont) -->
+<link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
+<link href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.min.css" rel="stylesheet"/>
+<!-- favicon -->
+<link href="/images/favicon-64.png" rel="icon" type="image/png"/>
+<link href="/images/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="#09090b" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<meta content="#ffffff" media="(prefers-color-scheme: light)" name="theme-color"/>
+<link href="/css/style.css?v=20261122" rel="stylesheet"/>
+<!-- activeTitle -->
+<!-- inactiveTitle -->
+<title>第 07 集：应用程序为何依赖操作系统</title>
+<!-- 注入配置到全局变量 -->
+<script>
+    window.SITE_CONFIG = {
+      root: '/',
+      activeTitle: '第 07 集：应用程序为何依赖操作系统',
+      inactiveTitle: 'touyoutaaa',
+      gsap: {"enable":true,"entrance_stagger":0.08,"scroll_trigger":true,"parallax":true,"hover_effect":true}
+    };
+  </script>
+<!-- 引入 GSAP 核心库及 ScrollTrigger 插件 -->
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<!-- 加载JS文件 -->
+<script src="/js/head.js"></script>
+<script src="/js/iconfont.js"></script>
+<script src="/js/header.js"></script>
+<meta content="原标题：Why Applications Are Operating-System Specific" name="description"/><meta content="Hexo 8.1.1" name="generator"/><meta content="touyoutaaa 的个人博客：Rust 后端、系统设计与 AI 工程实践，以及工业边缘与具身机器人项目记录。" name="description"/></head>
+<body class="">
+<div id="swiper-container">
+<img alt="" decoding="async" fetchpriority="high" sizes="100vw" src="/images/hero-1920.jpg" srcset="/images/hero-960.jpg 960w, /images/hero-1920.jpg 1920w"/>
+<div class="shadow"></div>
+<div class="hero-copy">
+<p class="hero-kicker">POST</p>
+<h1 aria-label="Love Life Love Coding Love You" class="hero-title" data-typewriter="Love Life Love Coding Love You">
+</h1>
+</div>
+</div>
+<div class="body-page-view"><div class="header-top" id="header-container">
+<div class="logo">
+<a href="/">
+       云辇103
+    </a>
+</div>
+<button aria-expanded="false" aria-label="Toggle Menu" class="menu-toggle">
+<span class="line line-1"></span>
+<span class="line line-2"></span>
+<span class="line line-3"></span>
+</button>
+<nav class="nav-menu">
+<ul class="nav-list">
+<li>
+<a href="/">首页</a>
+</li>
+<li>
+<a href="/posts">文章</a>
+</li>
+<li>
+<a href="/projects">项目</a>
+</li>
+<li>
+<a href="/stats">统计</a>
+</li>
+<li>
+<a href="/about">关于</a>
+</li>
+</ul>
+</nav>
+</div>
+<div class="post-page">
+<main class="post-container">
+<article class="post-article">
+<header class="post-header">
+<h1 class="post-title">第 07 集：应用程序为何依赖操作系统</h1>
+<div class="post-meta"><div class="meta-item"><p class="post-time">2026-12-07 00:00</p></div><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" rel="tag">操作系统</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/" rel="tag">计算机基础</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/Core-Dumped/" rel="tag">Core-Dumped</a></p></div>
+</header>
+<div class="post-content">
+<blockquote>
+<p>原标题：Why Applications Are Operating-System Specific</p>
+</blockquote>
+<p><a href="https://www.youtube.com/watch?v=eP_P4KOjwhs">观看原视频</a></p>
+<p><a href="/2026/12/07/core-dumped-operating-systems/">返回系列总览</a></p>
+<h3 id="cpu">同一 CPU 指令集仍不保证程序跨系统运行</h3>
+<p>Windows 可执行文件搬到 Mac 上通常不能直接运行。除了 CPU 架构不同这一原因，即使两台机器使用同一种 CPU，也可能因操作系统不同而不兼容。视频以同一台机器安装 Linux 和 Windows 为例：能在相同硬件上启动两个系统，不意味着 Windows 程序就能直接在 Linux 上跑起来。</p>
+<p>关键原因是程序不只执行 CPU 通用运算指令，还会大量请求操作系统服务。用户程序处于用户态，不能直接操纵设备、CPU 定时器或 MMU，需要通过系统调用让内核代办文件、网络、进程等工作。</p>
+<p><strong>“大量”不是修辞。</strong> 视频在演示程序的旁边挂了一个实时计数器，统计它已经发出了多少次系统调用：</p>
+<p><img alt="视频截图：一个程序运行期间的系统调用计数" src="/images/operating-systems/%E7%AC%AC07%E9%9B%86-%E7%B3%BB%E7%BB%9F%E8%B0%83%E7%94%A8%E6%AC%A1%E6%95%B0.png"/></p>
+<p><em>右侧只有一个数字，还是活的：System calls count 743,196，几秒之内从 71 万一路涨到 74 万。这不是某个特殊工具，而是一个再普通不过的程序——它几乎每一步都在向内核请求服务。</em></p>
+<p>在 Linux 上还能直接观察到这些“主动进内核”的痕迹。<code>/proc/&lt;pid&gt;/status</code> 里就有统计字段：</p>
+<p><img alt="视频截图：/proc 里记录的主动上下文切换次数" src="/images/operating-systems/%E7%AC%AC07%E9%9B%86-%E4%B8%8A%E4%B8%8B%E6%96%87%E5%88%87%E6%8D%A2%E8%AE%A1%E6%95%B0.png"/></p>
+<p><em><code>cat /proc/3826/status</code> 输出中，<code>voluntary_ctxt_switches: 84347</code> 是被高亮的那一行——进程主动让出 CPU 去请求内核服务的次数，另外还有 <code>nonvoluntary_ctxt_switches: 817</code>，是被抢占的次数。</em></p>
+<h3 id="_1">系统调用语义会影响机器码</h3>
+<p>不同操作系统提供的调用集合、编号和语义并不相同。即使名称相似，具体行为也可能不同：</p>
+<p><img alt="视频截图：Windows 与 Linux 的调用清单并排" src="/images/operating-systems/%E7%AC%AC07%E9%9B%86-Windows%E4%B8%8ELinux%E8%B0%83%E7%94%A8%E5%AF%B9%E7%85%A7.png"/></p>
+<p><em>左列是 Windows：<code>CreateProcess</code>、<code>CreateFile</code>、<code>ReadFile</code>、<code>WriteFile</code>、<code>CloseHandle</code>、<code>SetConsoleMode</code>、<code>GetCurrentProcessID</code>、<code>CreatePipe</code>、<code>MapViewOfFile</code>…… 右列是 Unix：<code>fork</code>、<code>exec</code>、<code>wait</code>、<code>open</code>、<code>read</code>、<code>write</code>、<code>close</code>、<code>ioctl</code>、<code>getpid</code>、<code>kill</code>、<code>pipe</code>、<code>mmap</code>、<code>chmod</code>、<code>chown</code>。两边能一一对上号的并不少，但最关键的启动进程一项形式完全不同。</em></p>
+<p>Windows 的 <code>CreateProcess</code> 接收可执行文件路径并创建新进程；Unix 的 <code>fork</code> 则复制当前调用进程，产生一个具有新 PID 的子进程，随后常由子进程调用 <code>exec</code>，用目标程序替换自身代码区。</p>
+<p>因此同一个“启动程序”的动作，在不同系统上可能需要不同的调用顺序和参数。编译器会生成对应平台的机器码，其中包含进入系统调用的指令。若另一操作系统无法按预期解释这些调用，代码即使能被同一 CPU 取指，也可能执行错误或崩溃。</p>
+<h3 id="abi">ABI 是二进制层面的调用约定</h3>
+<p>系统调用编号一致仍不足以保证兼容。双方还必须一致约定：编号放在哪个寄存器、参数怎样传递、返回值放在哪里、指针宽度是多少，以及调用时栈和寄存器如何使用。</p>
+<p><img alt="视频截图：调用号与参数各就各位" src="/images/operating-systems/%E7%AC%AC07%E9%9B%86-%E5%AF%84%E5%AD%98%E5%99%A8%E4%BC%A0%E5%8F%82.png"/></p>
+<p><em>右边是 <code>mov rax, 90</code>（chmod 的调用号）、<code>mov rdi, pathname</code>、<code>mov rsi, mode</code>、<code>syscall</code>；左边 CPU 面板里 rax 正好是 90，rdi 是 0——参数就该这样摆，内核才读得到。</em></p>
+<p>视频以 Linux 某些架构的约定举例：少于六个参数时可放入指定寄存器，更多参数再放入内存；其他系统或架构可能用不同方式。若一个系统从寄存器读参数，程序却按另一个约定把参数放进内存，操作系统就会读到错值。</p>
+<p>这类规则合称<strong>应用二进制接口（ABI）</strong>。API 描述源代码层面可调用的函数及其语义；ABI 规定二进制组件在特定操作系统和架构下如何交换调用号、参数、返回值和数据布局。</p>
+<p><img alt="视频截图：视频对 ABI 的定义" src="/images/operating-systems/%E7%AC%AC07%E9%9B%86-ABI%E5%AE%9A%E4%B9%89.png"/></p>
+<p><em>画面上的定义原文是：ABI 规定了二进制代码的不同组成部分在特定操作系统和架构上如何交互。</em></p>
+<p>视频还说明，Linux 的系统调用编号可在内核中按架构查看，不同系统的调用表甚至可能用相同编号代表不同服务。</p>
+<h3 id="_2">可执行文件格式与运行时</h3>
+<p>可执行文件不只是机器指令，还包含代码、数据、元信息以及供操作系统装载程序的布局规则：</p>
+<p><img alt="视频截图：一个可执行文件的内部结构" src="/images/operating-systems/%E7%AC%AC07%E9%9B%86-ELF%E7%BB%93%E6%9E%84.png"/></p>
+<p><em>自上而下依次是 Header information（魔数、架构、入口地址等）、Other、Program code（Instructions）、Data Segment、Linking information（符号与重定位）。右侧一列位是文件内容本身——操作系统先读头部，才知道后面哪一段该被装进代码区、哪一段进数据区。</em></p>
+<p>格式还支持链接、调试、动态库等功能。Linux 常见 ELF，Windows 常见 PE。格式不符合目标操作系统预期时，系统可能根本不知道怎样装载文件。</p>
+<p>解释器或虚拟机为部分语言提供跨平台层：只要目标系统安装了相应运行时，同一份高层代码可以在多个平台执行。但模块化应用中，只要其中一个模块依赖缺失的运行时，整个应用仍可能不工作。</p>
+<p><strong>本集的兼容性清单：</strong>CPU 指令集、系统调用集合与语义、系统调用号与参数约定、ABI、二进制文件格式、动态库以及运行时环境，都可能影响程序能否跨操作系统运行。</p>
+<p>← <a href="/2026/12/07/core-dumped-os-06/">上一集</a><br/>
+<a href="/2026/12/07/core-dumped-os-08/">下一集</a> →</p></div>
+<footer class="post-footer">
+<div class="post-nav"><div class="post-nav-prev"><i class="fa fa-chevron-left"></i><a href="/2026/12/07/core-dumped-os-06/" rel="prev">上一集</a></div><div class="post-nav-next"><a href="/2026/12/07/core-dumped-os-08/" rel="next">下一集</a><i class="fa fa-chevron-right"></i></div></div>
+</footer>
+</article>
+</main>
+<nav class="pagination">
+<div class="pagination-placeholder"></div>
+</nav>
+</div>
+</div>
+<footer class="footer-container">
+<div class="footer-content">
+<p class="footer-text">
+      © 2026
+      <a href="https://github.com/touyoutaaa" target="_blank">touyoutaaa</a>.
+      All Rights Reserved.
+    </p>
+</div>
+</footer>
+<div class="to-top">
+<svg aria-hidden="true" class="icon">
+<use xlink:href="#icon-arrowup"></use>
+</svg>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const toTop = document.querySelector('.to-top');
+    if (!toTop) return;
+
+    const hasGsap = typeof gsap !== 'undefined';
+
+    if (hasGsap) {
+      // 初始隐藏状态
+      gsap.set(toTop, { opacity: 0, scale: 0.6, display: 'none' });
+
+      let isVisible = false;
+
+      window.addEventListener('scroll', function () {
+        const shouldShow = window.scrollY > window.innerHeight;
+
+        if (shouldShow && !isVisible) {
+          isVisible = true;
+          gsap.killTweensOf(toTop);
+          gsap.set(toTop, { display: 'flex' });
+          gsap.to(toTop, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.4,
+            ease: 'back.out(1.7)'
+          });
+        } else if (!shouldShow && isVisible) {
+          isVisible = false;
+          gsap.killTweensOf(toTop);
+          gsap.to(toTop, {
+            opacity: 0,
+            scale: 0.6,
+            duration: 0.3,
+            ease: 'power2.in',
+            onComplete: () => {
+              if (!isVisible) gsap.set(toTop, { display: 'none' });
+            }
+          });
+        }
+      });
+
+      // Hover 交互与磁性效果在 animation.js 中全局托管
+    } else {
+      // 优雅降级：传统滚动监听
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > window.innerHeight) {
+          toTop.style.display = 'flex';
+        } else {
+          toTop.style.display = 'none';
+        }
+      });
+    }
+
+    // 点击事件
+    toTop.addEventListener('click', function () {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      });
+    });
+  });
+</script>
+<script src="/js/animation.js"></script>
+<script src="/js/highlight.js"></script>
+<script src="/js/image-viewer.js"></script>
+<script src="/js/home-hero.js"></script>
+</body>
+</html>

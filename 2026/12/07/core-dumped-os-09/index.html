@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<!-- 字体 (霞鹜文楷 LXGW WenKai Webfont) -->
+<link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
+<link href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.min.css" rel="stylesheet"/>
+<!-- favicon -->
+<link href="/images/favicon-64.png" rel="icon" type="image/png"/>
+<link href="/images/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="#09090b" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<meta content="#ffffff" media="(prefers-color-scheme: light)" name="theme-color"/>
+<link href="/css/style.css?v=20261122" rel="stylesheet"/>
+<!-- activeTitle -->
+<!-- inactiveTitle -->
+<title>第 09 集：CPU 调度算法</title>
+<!-- 注入配置到全局变量 -->
+<script>
+    window.SITE_CONFIG = {
+      root: '/',
+      activeTitle: '第 09 集：CPU 调度算法',
+      inactiveTitle: 'touyoutaaa',
+      gsap: {"enable":true,"entrance_stagger":0.08,"scroll_trigger":true,"parallax":true,"hover_effect":true}
+    };
+  </script>
+<!-- 引入 GSAP 核心库及 ScrollTrigger 插件 -->
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<!-- 加载JS文件 -->
+<script src="/js/head.js"></script>
+<script src="/js/iconfont.js"></script>
+<script src="/js/header.js"></script>
+<meta content="原标题：The Fancy Algorithms That Make Your Computer Feel Smoother" name="description"/><meta content="Hexo 8.1.1" name="generator"/><meta content="touyoutaaa 的个人博客：Rust 后端、系统设计与 AI 工程实践，以及工业边缘与具身机器人项目记录。" name="description"/></head>
+<body class="">
+<div id="swiper-container">
+<img alt="" decoding="async" fetchpriority="high" sizes="100vw" src="/images/hero-1920.jpg" srcset="/images/hero-960.jpg 960w, /images/hero-1920.jpg 1920w"/>
+<div class="shadow"></div>
+<div class="hero-copy">
+<p class="hero-kicker">POST</p>
+<h1 aria-label="Love Life Love Coding Love You" class="hero-title" data-typewriter="Love Life Love Coding Love You">
+</h1>
+</div>
+</div>
+<div class="body-page-view"><div class="header-top" id="header-container">
+<div class="logo">
+<a href="/">
+       云辇103
+    </a>
+</div>
+<button aria-expanded="false" aria-label="Toggle Menu" class="menu-toggle">
+<span class="line line-1"></span>
+<span class="line line-2"></span>
+<span class="line line-3"></span>
+</button>
+<nav class="nav-menu">
+<ul class="nav-list">
+<li>
+<a href="/">首页</a>
+</li>
+<li>
+<a href="/posts">文章</a>
+</li>
+<li>
+<a href="/projects">项目</a>
+</li>
+<li>
+<a href="/stats">统计</a>
+</li>
+<li>
+<a href="/about">关于</a>
+</li>
+</ul>
+</nav>
+</div>
+<div class="post-page">
+<main class="post-container">
+<article class="post-article">
+<header class="post-header">
+<h1 class="post-title">第 09 集：CPU 调度算法</h1>
+<div class="post-meta"><div class="meta-item"><p class="post-time">2026-12-07 00:00</p></div><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" rel="tag">操作系统</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/" rel="tag">计算机基础</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/Core-Dumped/" rel="tag">Core-Dumped</a></p></div>
+</header>
+<div class="post-content">
+<blockquote>
+<p>原标题：The Fancy Algorithms That Make Your Computer Feel Smoother</p>
+</blockquote>
+<p><a href="https://www.youtube.com/watch?v=O2tV9q6784k">观看原视频</a></p>
+<p><a href="/2026/12/07/core-dumped-operating-systems/">返回系列总览</a></p>
+<h3 id="_1">调度的目标和基本机制</h3>
+<p>CPU 调度器选择哪个就绪任务获得 CPU。通用系统重视交互响应，但具体目标还包括 CPU 利用率、吞吐量、周转时间和等待时间，不同系统会在这些目标之间权衡。</p>
+<p>任务被装入内存后进入 <strong>new</strong>；资源准备完成后进入 <strong>ready</strong>，表示可以运行但还在等 CPU；拿到 CPU 后进入 <strong>running</strong>；请求文件、网络或等待用户输入等 I/O、事件后进入 <strong>waiting</strong>；完成后经 exit-call 进入 <strong>terminated</strong>。</p>
+<p><img alt="视频截图：进程的五状态转换图" src="/images/operating-systems/%E7%AC%AC09%E9%9B%86-%E8%BF%9B%E7%A8%8B%E7%8A%B6%E6%80%81%E5%9B%BE.png"/></p>
+<p><em>new → ready（admitted）→ running（selected）→ waiting（I/O or Event-wait）→ ready（I/O or Event completion）→ terminated（exit-call）。注意 waiting 是回到 ready 而不是直接运行。</em></p>
+<p>大多数进程在 ready、running、waiting 之间反复转换。进程发起 I/O 后，I/O 完成并不意味着立即运行——它先回到 ready 队列，仍需等调度器分配 CPU。不同操作系统的命名不完全相同，有些系统还把退出过程细分为更多状态。</p>
+<p>任务的执行通常由 CPU 突发与 I/O 突发交替组成：<strong>CPU burst</strong> 是实际执行指令的连续阶段，<strong>I/O burst</strong> 是等待设备或事件的阶段。视频用一张直方图说明：横轴是 CPU burst 的长度，纵轴是频率，峰值落在很短的那一侧——短 CPU 突发很多、长 CPU 突发极少。</p>
+<p>视频据此区分两类进程：<strong>I/O 密集型</strong>（I/O bound）的推进速度受 I/O 子系统限制，<strong>CPU 密集型</strong>（CPU bound）受 CPU 速度限制。真实系统里 I/O 密集型任务非常常见，所以调度器必须能在某个任务等 I/O 时把 CPU 交给其他 ready 任务。</p>
+<h3 id="_2">调度器、分派器与切换开销</h3>
+<p>PCB 记录进程上下文，ready 队列里排的就是这些记录。正在运行的进程不在 ready 队列里，但操作系统保留它的 PCB 引用，以便中断时保存状态。</p>
+<p><strong>调度器（scheduler）</strong>按策略从 ready 队列中选下一个任务；<strong>分派器（dispatcher）</strong>执行选中后的实际移交：保存当前 CPU 状态到 PCB、必要时调整任务状态、把当前 PCB 放入相应等待队列，再取出下一个 PCB、恢复寄存器和程序计数器、切到用户态并交出 CPU。</p>
+<p>分派器完成上下文切换所需的时间叫<strong>分派延迟（dispatch latency）</strong>。视频用一张甘特图（Gantt chart）画出任务随时间如何获得 CPU，并用竖直灰条标出这些“不干正事”的间隙——期间没有应用工作推进，所以它需要尽量短。</p>
+<h3 id="fcfs">FCFS：简单，但可能出现“护航效应”</h3>
+<p>先来先服务（FCFS）用 FIFO ready 队列：新的 PCB 放到队尾，CPU 空出来时执行队首任务。精确地说，它服务的是任务的<strong>下一个 CPU burst</strong>，而不是从开始到退出的整个进程；视频为沿用教科书简称，仍称 FCFS。</p>
+<p>若让一个任务一直运行到彻底结束，服务器这类长期运行进程可能永远不结束，队列里其他任务就会一直饿着。正确的模型是在一次 CPU burst 结束（例如发起 I/O）时释放 CPU，而不是等进程寿命结束。</p>
+<p>FCFS 的问题在于长 CPU-bound 任务可能排在大量短 I/O-bound 任务前面：</p>
+<p><img alt="视频截图：护航效应" src="/images/operating-systems/%E7%AC%AC09%E9%9B%86-%E6%8A%A4%E8%88%AA%E6%95%88%E5%BA%94.png"/></p>
+<p><em>上方是四辆小轿车跟在一辆卡车后面——小车被卡车堵住，速度再快也没用。下方 ready queue 已空，P5（卡车）正在 running，而 P1～P4 全卡在 waiting queue 里。</em></p>
+<p>长任务占住 CPU 时，其他 I/O-bound 任务虽然陆续完成 I/O，却只能在 ready 队列等待，I/O 设备也可能空闲；长任务进入 I/O 阶段后，短任务很快又都去等 I/O，导致 CPU 空闲；长任务再回到 ready 并再次占住 CPU。许多短任务像车队一样被一个长任务挡住，这就是 <strong>convoy effect（护航效应）</strong>，可能同时降低 CPU 与设备利用率。</p>
+<h3 id="sjf-cpu-burst">SJF：优先安排较短的下一段 CPU burst</h3>
+<p>短作业优先（SJF）选择预计下一段 CPU burst 最短的就绪任务；同长度时用 FCFS 打破平局。视频用一组具体数字比较两者：一个 12000 ms（2 分钟）的长突发，加上三段 20 ms、78 ms、158 ms 的短突发。</p>
+<p><img alt="视频截图：FCFS 与 SJF 的平均等待时间" src="/images/operating-systems/%E7%AC%AC09%E9%9B%86-FCFS%E4%B8%8ESJF%E5%AF%B9%E6%AF%94.png"/></p>
+<p><em>上半 FCFS：长任务先跑，平均等待 =（0 + 12000 + 12080 + 12100）/ 4 = 9045 ms。下半 SJF：三个短任务先跑完，长任务才开始，平均等待 =（0 + 20 + 78 + 158）/ 4 = 64 ms。</em></p>
+<p>短任务插到前面，自己的等待大幅下降，而长任务只是晚开始一百多毫秒——减少的总量远大于增加的总量，所以平均等待时间显著降低。若所有突发长度事先已知，SJF 能使这组任务的平均等待时间最小。</p>
+<p>难点是操作系统无法预知下一个 CPU burst 的准确长度。程序计数器虽能显示下一条指令，却无法得知未来循环次数、函数分支和外部输入会如何影响运行时间，因此只能根据历史预测。视频介绍<strong>指数平均</strong>：</p>
+<p><img alt="视频截图：用历史突发预测下一次" src="/images/operating-systems/%E7%AC%AC09%E9%9B%86-%E6%8C%87%E6%95%B0%E5%B9%B3%E5%9D%87.png"/></p>
+<p><em>时间轴上一串绿块是历次实际突发（800 ms、140 ms、150 ms、60 ms、80 ms、120 ms、65 ms、80 ms、60 ms），底部公式 τ(n+1) = α·t(n) + (1 − α)·τ(n)：红框是刚观测到的实际值 t(n)，黄框是上一次的预测值 τ(n)。</em></p>
+<p>其中 <code>t(n)</code> 是刚观测到的实际突发时间，<code>τ(n)</code> 是此前预测，<code>τ(n+1)</code> 是下一次估计。每个进程按自己的历史估计，不需要保留全部样本，只要保存最近预测即可。</p>
+<ul>
+<li>α 越大，越重视最近观测；</li>
+<li>α 为 0 时完全忽略最新样本（<code>τ(n+1) = τ(n)</code>）；</li>
+<li>α 为 1 时只看最新样本（<code>τ(n+1) = t(n)</code>），常见示例取 1/2。</li>
+</ul>
+<p>递归展开后，较早的观测会乘上越来越小的权重，因此旧数据影响逐渐减弱。刚创建的新进程没有历史，可用系统设定的初始值或全系统平均值启动估计。</p>
+<h3 id="_3">抢占式与非抢占式调度</h3>
+<p>当较短任务在 A 已经运行后才进入 ready 队列，调度器要决定是否打断 A、先运行 B。允许打断正在运行的任务叫<strong>抢占式</strong>；不打断则叫<strong>非抢占式</strong>。顺序会因是否允许抢占而不同。</p>
+<p>非抢占式在通用系统中很危险：若一个 CPU-bound 程序长期不调用系统服务，例如进入无限循环，内核无法重新取得 CPU，整个系统可能失去响应。恶意程序也可以故意不让出 CPU。等待 ready 队列很久、迟迟得不到 CPU 的任务称为<strong>饥饿（starvation）</strong>。即使调度器允许抢占，SJF 也可能让长突发任务饥饿，因为短任务持续到达时，长任务可能总排不到前面。</p>
+<h3 id="round-robin">Round Robin：用时间片限制单个任务</h3>
+<p>时间片轮转（Round Robin）使用 FIFO ready 队列，但为每次运行设定时间片 <code>q</code>。调度器选择队首任务并设置硬件定时器：若任务的 CPU burst 先结束，它主动请求 I/O 并让出 CPU；若时间片先结束，定时器触发中断，内核保存其上下文，把 PCB 放回 ready 队列尾部，再轮到下一个任务。</p>
+<p><img alt="视频截图：时间片用完前定时器在倒数" src="/images/operating-systems/%E7%AC%AC09%E9%9B%86-%E6%97%B6%E9%97%B4%E7%89%87%E8%BD%AE%E8%BD%AC.png"/></p>
+<p><em>Time quantum = 100 ms，timer 显示 080 正在递减；左侧 FIFO queue 里排着 P4、P3、P2，中间的 P1 正在 running 并执行 <code>SYSCALL</code>。仅仅被抢占而没有请求 I/O 的任务仍回到 ready，不是 waiting。</em></p>
+<p>若队列有 <code>n</code> 个任务且时间片为 <code>q</code>，每个任务每轮最多运行 <code>q</code>，再次获得机会前大约等待至多 <code>(n−1)q</code>（忽略切换成本），也就是每条进程能拿到约 1/n 的 CPU 时间。这有助于公平分配。</p>
+<p>时间片过长时，很多突发会自行结束，行为接近 FCFS；时间片过短会造成频繁上下文切换，切换本身不做应用工作，导致周转时间变长。视频最后还给出一张来自《Operating System Concepts》的曲线：平均周转时间随 q 变化，q 太小时急剧上升，q 很大时又回到 FCFS 的水平。</p>
+<h3 id="_4">衡量调度质量的指标</h3>
+<p>视频在末尾统一给出了五个指标的定义：</p>
+<ul>
+<li><strong>CPU 利用率（CPU utilization）</strong>：CPU 处于忙碌（真正在执行进程）的时间占比。若 CPU 忙于切换而不是执行有用任务，表面利用率高也没有意义。</li>
+<li><strong>吞吐量（Throughput）</strong>：单位时间内完成的进程数量。</li>
+<li><strong>周转时间（Turnaround time）</strong>：从进程创建到完成的总时长，可分解为 ready 等待时间、CPU 执行时间和 I/O 等待时间。</li>
+<li><strong>等待时间（Waiting time）</strong>：进程处于 ready 状态等待 CPU 的时间。</li>
+<li><strong>响应时间（Response time）</strong>：从提交请求到首次得到响应的时间，不等于任务全部完成所需时间。交互程序可以尚未完成后台工作，但必须尽快给用户反馈。</li>
+</ul>
+<p>调度应平衡吞吐、周转与响应等指标。Round Robin 时间片减小可能让交互任务更频繁得到 CPU，但也增加切换开销；增加 CPU 速度或核心数量能缓解负载，却需要硬件升级。软件层面还可以区分任务的重要程度。</p>
+<h3 id="_5">优先级、多级队列与老化</h3>
+<p>优先级调度给任务设定数值，先运行优先级较高者。视频用一个四档优先级表说明方向：0 = VERY HIGH，1 = HIGH，2 = MEDIUM，3 = VERY LOW——数值越小优先级越高。优先级也可与 Round Robin 组合，让同优先级内部轮转。</p>
+<p>优先级会造成低优先级任务饥饿。SJF 可以视作“预计 CPU burst 越短、优先级越高”的一种优先级策略。视频讲到一个历史轶闻：据称一台 IBM 7094 在关闭时发现一个低优先级作业自 1967 年提交后一直未运行。避免低优先级无限期等待的一种方法是<strong>老化（aging）</strong>：任务等得越久，优先级逐步提高，最终获得运行机会。</p>
+<p><img alt="视频截图：老化" src="/images/operating-systems/%E7%AC%AC09%E9%9B%86-%E8%80%81%E5%8C%96.png"/></p>
+<p><em>Priority queue 里每个图标头上标着自己的优先级（终端 3、Gmail 2、几个 1、游戏 0），head 在优先级最高的一端。老化的做法就是让排队久的任务把头上的数字逐渐变小。</em></p>
+<p><strong>多级队列（multilevel queue）</strong>把任务永久分到不同 ready 队列，按进程类别分别处理：</p>
+<p><img alt="视频截图：按进程类别分层的多级队列" src="/images/operating-systems/%E7%AC%AC09%E9%9B%86-%E5%A4%9A%E7%BA%A7%E9%98%9F%E5%88%97.png"/></p>
+<p><em>四层从上到下优先级递减：real-time processes（VERY HIGH）用 Priority Scheduling，system processes（HIGH）用 Priority Scheduling，interactive processes（MEDIUM）用 Round Robin，batch processes（VERY LOW）用 First Come First Served。</em></p>
+<p>队列之间可以按绝对优先级选最高的非空队列，也可以按比例轮转，给高优先级队列更多轮次但不完全饿死低队列。它能为不同响应要求采用不同算法，静态分类开销低，但任务运行期行为改变时不够灵活。</p>
+<p><strong>多级反馈队列（multilevel feedback queue）</strong>允许任务在队列间移动。视频所举方案：所有新任务先进入最高优先级队列；若任务能在时间片内结束 CPU burst，完成 I/O 后可回到高队列；若持续耗尽时间片，就降到较低队列，低队列通常获得更长时间片。短 CPU burst 任务倾向留在高队列，CPU-bound 任务逐渐下沉。不同系统可以采用不同的提升、降级策略，也可以依据历史预测，而不是一次异常突发就立即调整。</p>
+<p>I/O-bound 与交互型任务不完全相同，但通常都呈现较短 CPU burst。现代 CPU 很快，大量进程在大多数时间里并不持续占满 CPU，所以低队列任务并非一定永远得不到执行。高负载下视频渲染或 benchmark 可以占满 CPU，但桌面、音乐和浏览器仍保持响应，因为调度器先服务交互任务，再利用剩余 CPU 推进重任务。</p>
+<h3 id="_6">结尾补充</h3>
+<p>现代操作系统通常调度<strong>线程</strong>而不是抽象的整个进程。同一应用的 UI 线程可以保持交互优先级，而另一个 CPU 密集型计算线程在后台推进。</p>
+<p>视频里的 I/O 队列是为易懂而画成 FIFO 的简化示意。实际设备子系统更复杂，I/O 完成顺序不一定等于请求到达顺序；也不应让等待磁盘的任务无端阻塞使用显卡的任务。I/O 设备本身也有调度与管理逻辑。</p>
+<p>← <a href="/2026/12/07/core-dumped-os-08/">上一集</a><br/>
+<a href="/2026/12/07/core-dumped-os-10/">下一集</a> →</p></div>
+<footer class="post-footer">
+<div class="post-nav"><div class="post-nav-prev"><i class="fa fa-chevron-left"></i><a href="/2026/12/07/core-dumped-os-08/" rel="prev">上一集</a></div><div class="post-nav-next"><a href="/2026/12/07/core-dumped-os-10/" rel="next">下一集</a><i class="fa fa-chevron-right"></i></div></div>
+</footer>
+</article>
+</main>
+<nav class="pagination">
+<div class="pagination-placeholder"></div>
+</nav>
+</div>
+</div>
+<footer class="footer-container">
+<div class="footer-content">
+<p class="footer-text">
+      © 2026
+      <a href="https://github.com/touyoutaaa" target="_blank">touyoutaaa</a>.
+      All Rights Reserved.
+    </p>
+</div>
+</footer>
+<div class="to-top">
+<svg aria-hidden="true" class="icon">
+<use xlink:href="#icon-arrowup"></use>
+</svg>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const toTop = document.querySelector('.to-top');
+    if (!toTop) return;
+
+    const hasGsap = typeof gsap !== 'undefined';
+
+    if (hasGsap) {
+      // 初始隐藏状态
+      gsap.set(toTop, { opacity: 0, scale: 0.6, display: 'none' });
+
+      let isVisible = false;
+
+      window.addEventListener('scroll', function () {
+        const shouldShow = window.scrollY > window.innerHeight;
+
+        if (shouldShow && !isVisible) {
+          isVisible = true;
+          gsap.killTweensOf(toTop);
+          gsap.set(toTop, { display: 'flex' });
+          gsap.to(toTop, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.4,
+            ease: 'back.out(1.7)'
+          });
+        } else if (!shouldShow && isVisible) {
+          isVisible = false;
+          gsap.killTweensOf(toTop);
+          gsap.to(toTop, {
+            opacity: 0,
+            scale: 0.6,
+            duration: 0.3,
+            ease: 'power2.in',
+            onComplete: () => {
+              if (!isVisible) gsap.set(toTop, { display: 'none' });
+            }
+          });
+        }
+      });
+
+      // Hover 交互与磁性效果在 animation.js 中全局托管
+    } else {
+      // 优雅降级：传统滚动监听
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > window.innerHeight) {
+          toTop.style.display = 'flex';
+        } else {
+          toTop.style.display = 'none';
+        }
+      });
+    }
+
+    // 点击事件
+    toTop.addEventListener('click', function () {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      });
+    });
+  });
+</script>
+<script src="/js/animation.js"></script>
+<script src="/js/highlight.js"></script>
+<script src="/js/image-viewer.js"></script>
+<script src="/js/home-hero.js"></script>
+</body>
+</html>

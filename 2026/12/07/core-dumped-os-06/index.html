@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<!-- 字体 (霞鹜文楷 LXGW WenKai Webfont) -->
+<link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
+<link href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.min.css" rel="stylesheet"/>
+<!-- favicon -->
+<link href="/images/favicon-64.png" rel="icon" type="image/png"/>
+<link href="/images/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="#09090b" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<meta content="#ffffff" media="(prefers-color-scheme: light)" name="theme-color"/>
+<link href="/css/style.css?v=20261122" rel="stylesheet"/>
+<!-- activeTitle -->
+<!-- inactiveTitle -->
+<title>第 06 集：多核系统上的线程与并行</title>
+<!-- 注入配置到全局变量 -->
+<script>
+    window.SITE_CONFIG = {
+      root: '/',
+      activeTitle: '第 06 集：多核系统上的线程与并行',
+      inactiveTitle: 'touyoutaaa',
+      gsap: {"enable":true,"entrance_stagger":0.08,"scroll_trigger":true,"parallax":true,"hover_effect":true}
+    };
+  </script>
+<!-- 引入 GSAP 核心库及 ScrollTrigger 插件 -->
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<!-- 加载JS文件 -->
+<script src="/js/head.js"></script>
+<script src="/js/iconfont.js"></script>
+<script src="/js/header.js"></script>
+<meta content="原标题：Threads On Multicore Systems" name="description"/><meta content="Hexo 8.1.1" name="generator"/><meta content="touyoutaaa 的个人博客：Rust 后端、系统设计与 AI 工程实践，以及工业边缘与具身机器人项目记录。" name="description"/></head>
+<body class="">
+<div id="swiper-container">
+<img alt="" decoding="async" fetchpriority="high" sizes="100vw" src="/images/hero-1920.jpg" srcset="/images/hero-960.jpg 960w, /images/hero-1920.jpg 1920w"/>
+<div class="shadow"></div>
+<div class="hero-copy">
+<p class="hero-kicker">POST</p>
+<h1 aria-label="Love Life Love Coding Love You" class="hero-title" data-typewriter="Love Life Love Coding Love You">
+</h1>
+</div>
+</div>
+<div class="body-page-view"><div class="header-top" id="header-container">
+<div class="logo">
+<a href="/">
+       云辇103
+    </a>
+</div>
+<button aria-expanded="false" aria-label="Toggle Menu" class="menu-toggle">
+<span class="line line-1"></span>
+<span class="line line-2"></span>
+<span class="line line-3"></span>
+</button>
+<nav class="nav-menu">
+<ul class="nav-list">
+<li>
+<a href="/">首页</a>
+</li>
+<li>
+<a href="/posts">文章</a>
+</li>
+<li>
+<a href="/projects">项目</a>
+</li>
+<li>
+<a href="/stats">统计</a>
+</li>
+<li>
+<a href="/about">关于</a>
+</li>
+</ul>
+</nav>
+</div>
+<div class="post-page">
+<main class="post-container">
+<article class="post-article">
+<header class="post-header">
+<h1 class="post-title">第 06 集：多核系统上的线程与并行</h1>
+<div class="post-meta"><div class="meta-item"><p class="post-time">2026-12-07 00:00</p></div><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" rel="tag">操作系统</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/" rel="tag">计算机基础</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/Core-Dumped/" rel="tag">Core-Dumped</a></p></div>
+</header>
+<div class="post-content">
+<blockquote>
+<p>原标题：Threads On Multicore Systems</p>
+</blockquote>
+<p><a href="https://www.youtube.com/watch?v=5sw9XJokAqw">观看原视频</a></p>
+<p><a href="/2026/12/07/core-dumped-operating-systems/">返回系列总览</a></p>
+<h3 id="_1">从并发到并行</h3>
+<p>单核上的多个线程只能交错运行，属于并发而非同时执行。若一个线程等待 I/O，CPU 可运行其他线程；若有大量短任务和长任务，调度也能避免所有任务都被长任务堵住。</p>
+<p>多核处理器让部分线程能在不同核心上真正同时运行，这叫<strong>并行</strong>。并发表示多个任务在一段时间内都有进展；并行表示多个任务在同一时刻分别执行。并行系统通常也支持并发，但单核可以并发而不并行。</p>
+<h3 id="_2">多核是怎么做出来的</h3>
+<p>多核可以通过多颗 CPU 插槽、把多颗核心集成到一个芯片，或两种方式结合实现。日常说“CPU”时有时指整个芯片封装，但芯片内每个核心都像独立执行单元，能执行一条线程：</p>
+<p><img alt="视频截图：一颗八核芯片的裸片" src="/images/operating-systems/%E7%AC%AC06%E9%9B%86-%E8%8A%AF%E7%89%87%E5%A4%9A%E6%A0%B8.png"/></p>
+<p><em>中间是 AMD Ryzen 的裸片显微照片，左右两列橙色区域各含四个核心，被标注为 CPU 1～8。中间大块是共享的缓存与互连结构——核心之间并不完全独立。</em></p>
+<h3 id="_3">为什么线程适合多核调度</h3>
+<p>线程把应用内部可并发的任务呈现给操作系统。若没有空闲核心，调度器仍可在核心上交替运行线程；有空闲核心时，则可把线程放到不同核心并行执行。应用不必为固定核心数量编写完全不同版本，因此线程抽象有利于可移植性。</p>
+<p><img alt="视频截图：线程由操作系统分派到各个核心" src="/images/operating-systems/%E7%AC%AC06%E9%9B%86-%E7%BA%BF%E7%A8%8B%E5%88%86%E6%B4%BE%E5%88%B0%E6%A0%B8%E5%BF%83.png"/></p>
+<p><em>上方是浏览器进程里的 main thread 与 Thread 2～4，下方是操作系统和 Core 1～4。线程本身不绑定核心，是操作系统把就绪线程放到空闲核心上——并行的来源在这一层，而不在线程本身。</em></p>
+<p>核心数量有限。N 个核心在同一时刻最多执行 N 条线程，但这只是上限；其他进程也会争用 CPU，线程还要争用缓存、内存带宽等资源。创建上千条线程不意味着上千个任务可以同时运行，也不保证速度线性提升。视频还指出，把 CPU 做快、让调度更聪明、增加核心，是处理任务积压的三条不同路径。</p>
+<h3 id="_4">数据并行与任务并行</h3>
+<p><strong>数据并行</strong>把同一个数据集切成多个子集，让不同核心对各自子集执行同一操作。视频例子是检查数组里哪些整数为素数：</p>
+<p><img alt="视频截图：待处理的整数数组" src="/images/operating-systems/%E7%AC%AC06%E9%9B%86-%E7%B4%A0%E6%95%B0%E6%95%B0%E7%BB%84.png"/></p>
+<p><em>一整条数组里混着大小不一的整数，每个数的判断彼此独立。切成四份交给四个核心，各自筛完再合并结果即可——这就是数据并行。</em></p>
+<p><strong>任务并行</strong>则把不同操作分给不同线程。视频使用同一个数组，分别计算最小值、最大值、平均值，以及是否包含数字 101。四条线程各自扫描数据，但执行不同任务。虽然它们读同一份数据，若只读且数据稳定，通常不需要像并发写那样协调。</p>
+<p><img alt="视频截图：视频对两种并行的定义" src="/images/operating-systems/%E7%AC%AC06%E9%9B%86-%E6%95%B0%E6%8D%AE%E5%B9%B6%E8%A1%8C%E4%B8%8E%E4%BB%BB%E5%8A%A1%E5%B9%B6%E8%A1%8C.png"/></p>
+<p><em>上半：把同一份数据的子集分到多个核心，每个核心做同样的操作。下半：分出去的不是数据而是任务（线程），每条线程执行不同的操作。</em></p>
+<p>将任务分给四核并不代表必然快四倍：拆分、合并和调度都有成本，核心也会受系统其他任务和资源带宽影响。视频作者还说明，自己原本计划展示实际并行编程示例，但演示电脑出了问题，因此这集用动画和概念例子说明。</p>
+<p>← <a href="/2026/12/07/core-dumped-os-05/">上一集</a><br/>
+<a href="/2026/12/07/core-dumped-os-07/">下一集</a> →</p></div>
+<footer class="post-footer">
+<div class="post-nav"><div class="post-nav-prev"><i class="fa fa-chevron-left"></i><a href="/2026/12/07/core-dumped-os-05/" rel="prev">上一集</a></div><div class="post-nav-next"><a href="/2026/12/07/core-dumped-os-07/" rel="next">下一集</a><i class="fa fa-chevron-right"></i></div></div>
+</footer>
+</article>
+</main>
+<nav class="pagination">
+<div class="pagination-placeholder"></div>
+</nav>
+</div>
+</div>
+<footer class="footer-container">
+<div class="footer-content">
+<p class="footer-text">
+      © 2026
+      <a href="https://github.com/touyoutaaa" target="_blank">touyoutaaa</a>.
+      All Rights Reserved.
+    </p>
+</div>
+</footer>
+<div class="to-top">
+<svg aria-hidden="true" class="icon">
+<use xlink:href="#icon-arrowup"></use>
+</svg>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const toTop = document.querySelector('.to-top');
+    if (!toTop) return;
+
+    const hasGsap = typeof gsap !== 'undefined';
+
+    if (hasGsap) {
+      // 初始隐藏状态
+      gsap.set(toTop, { opacity: 0, scale: 0.6, display: 'none' });
+
+      let isVisible = false;
+
+      window.addEventListener('scroll', function () {
+        const shouldShow = window.scrollY > window.innerHeight;
+
+        if (shouldShow && !isVisible) {
+          isVisible = true;
+          gsap.killTweensOf(toTop);
+          gsap.set(toTop, { display: 'flex' });
+          gsap.to(toTop, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.4,
+            ease: 'back.out(1.7)'
+          });
+        } else if (!shouldShow && isVisible) {
+          isVisible = false;
+          gsap.killTweensOf(toTop);
+          gsap.to(toTop, {
+            opacity: 0,
+            scale: 0.6,
+            duration: 0.3,
+            ease: 'power2.in',
+            onComplete: () => {
+              if (!isVisible) gsap.set(toTop, { display: 'none' });
+            }
+          });
+        }
+      });
+
+      // Hover 交互与磁性效果在 animation.js 中全局托管
+    } else {
+      // 优雅降级：传统滚动监听
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > window.innerHeight) {
+          toTop.style.display = 'flex';
+        } else {
+          toTop.style.display = 'none';
+        }
+      });
+    }
+
+    // 点击事件
+    toTop.addEventListener('click', function () {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      });
+    });
+  });
+</script>
+<script src="/js/animation.js"></script>
+<script src="/js/highlight.js"></script>
+<script src="/js/image-viewer.js"></script>
+<script src="/js/home-hero.js"></script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<!-- 字体 (霞鹜文楷 LXGW WenKai Webfont) -->
+<link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
+<link href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.min.css" rel="stylesheet"/>
+<!-- favicon -->
+<link href="/images/favicon-64.png" rel="icon" type="image/png"/>
+<link href="/images/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="#09090b" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<meta content="#ffffff" media="(prefers-color-scheme: light)" name="theme-color"/>
+<link href="/css/style.css?v=20261122" rel="stylesheet"/>
+<!-- activeTitle -->
+<!-- inactiveTitle -->
+<title>第 04 集：进程间通信：共享内存与消息传递</title>
+<!-- 注入配置到全局变量 -->
+<script>
+    window.SITE_CONFIG = {
+      root: '/',
+      activeTitle: '第 04 集：进程间通信：共享内存与消息传递',
+      inactiveTitle: 'touyoutaaa',
+      gsap: {"enable":true,"entrance_stagger":0.08,"scroll_trigger":true,"parallax":true,"hover_effect":true}
+    };
+  </script>
+<!-- 引入 GSAP 核心库及 ScrollTrigger 插件 -->
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<!-- 加载JS文件 -->
+<script src="/js/head.js"></script>
+<script src="/js/iconfont.js"></script>
+<script src="/js/header.js"></script>
+<meta content="原标题：IPC: To Share Memory Or To Send Messages" name="description"/><meta content="Hexo 8.1.1" name="generator"/><meta content="touyoutaaa 的个人博客：Rust 后端、系统设计与 AI 工程实践，以及工业边缘与具身机器人项目记录。" name="description"/></head>
+<body class="">
+<div id="swiper-container">
+<img alt="" decoding="async" fetchpriority="high" sizes="100vw" src="/images/hero-1920.jpg" srcset="/images/hero-960.jpg 960w, /images/hero-1920.jpg 1920w"/>
+<div class="shadow"></div>
+<div class="hero-copy">
+<p class="hero-kicker">POST</p>
+<h1 aria-label="Love Life Love Coding Love You" class="hero-title" data-typewriter="Love Life Love Coding Love You">
+</h1>
+</div>
+</div>
+<div class="body-page-view"><div class="header-top" id="header-container">
+<div class="logo">
+<a href="/">
+       云辇103
+    </a>
+</div>
+<button aria-expanded="false" aria-label="Toggle Menu" class="menu-toggle">
+<span class="line line-1"></span>
+<span class="line line-2"></span>
+<span class="line line-3"></span>
+</button>
+<nav class="nav-menu">
+<ul class="nav-list">
+<li>
+<a href="/">首页</a>
+</li>
+<li>
+<a href="/posts">文章</a>
+</li>
+<li>
+<a href="/projects">项目</a>
+</li>
+<li>
+<a href="/stats">统计</a>
+</li>
+<li>
+<a href="/about">关于</a>
+</li>
+</ul>
+</nav>
+</div>
+<div class="post-page">
+<main class="post-container">
+<article class="post-article">
+<header class="post-header">
+<h1 class="post-title">第 04 集：进程间通信：共享内存与消息传递</h1>
+<div class="post-meta"><div class="meta-item"><p class="post-time">2026-12-07 00:00</p></div><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" rel="tag">操作系统</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/" rel="tag">计算机基础</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/Core-Dumped/" rel="tag">Core-Dumped</a></p></div>
+</header>
+<div class="post-content">
+<blockquote>
+<p>原标题：IPC: To Share Memory Or To Send Messages</p>
+</blockquote>
+<p><a href="https://www.youtube.com/watch?v=Y2mDwW2pMv4">观看原视频</a></p>
+<p><a href="/2026/12/07/core-dumped-operating-systems/">返回系列总览</a></p>
+<h3 id="_1">进程隔离带来的协作需求</h3>
+<p>进程有独立地址空间和资源，默认无法读写另一个进程的内存。这种隔离保护了数据，但很多应用仍需要进程合作：共享或交换数据、把工作拆分后并行计算、把系统设计成职责分离的模块。合作进程必须既能交换信息，也能协调谁在何时做什么，这类机制统称<strong>进程间通信（IPC）</strong>。</p>
+<p>视频用一个分形绘制程序开场：Rust 进程计算像素颜色并把结果放进数组，计算完成后发出事件，把数组作为消息交给 TypeScript 进程，再由它把像素绘制到 HTML canvas。</p>
+<p><img alt="视频截图：两个进程之间的分形数据流" src="/images/operating-systems/%E7%AC%AC04%E9%9B%86-%E5%88%86%E5%BD%A2%E7%BB%98%E5%88%B6IPC.png"/></p>
+<p><em>编辑器里是 TypeScript 一侧的代码：<code>invoke('stream_fractal', { a0: -3, b0: -1.5, ... })</code> 请求 Rust 侧开始计算，<code>this.onEvent.onmessage</code> 注册回调接收结果，收到后调用 <code>draw_fractal</code> 把像素画出来。</em></p>
+<p>这说明模块化程序可以由不同进程甚至不同运行环境组合完成。两种基本 IPC 模型是<strong>共享内存</strong>与<strong>消息传递</strong>。</p>
+<h3 id="_2">共享内存：建立后由应用管理共同数据</h3>
+<p>操作系统先通过系统调用创建共享区域。创建者的地址空间中出现这块区域，其他进程也通过系统调用把它映射进自己的地址空间。映射建立后，双方可以直接读写同一片物理内存。</p>
+<p><img alt="视频截图：操作系统把同一块内存映射进两个进程" src="/images/operating-systems/%E7%AC%AC04%E9%9B%86-%E5%85%B1%E4%BA%AB%E5%86%85%E5%AD%98%E6%98%A0%E5%B0%84.png"/></p>
+<p><em>中间橙色竖条是 Operating System，右侧内存被切成两段：蓝色属 P1 的地址空间，紫色属 P2 的地址空间。视频随后把两段中的某一块同时映射到同一片物理内存，两个进程就看到了同一个数组。</em></p>
+<p>系统在建立共享区域时仍需介入，但之后通常不替应用管理数据结构。参与进程要自行约定数据放在哪里、字段如何布局、采用什么类型、谁可以在什么时候访问。若一个进程按有符号 8 位整数写入，另一个却按无符号整数解释，同一组位会产生不同数值；若读错偏移，或误把 8 位值当 32 位读，就会得到错误数据甚至未定义行为。</p>
+<p>生产者—消费者是常见例子：生产者把新数据放进共享数组，消费者读取。若写入尚未完成消费者就开始读，可能看到半更新的数据；多个进程同时写同一位置还会产生竞态。因此共享内存传输快，但同步、布局和访问约定都要应用自己负责。</p>
+<p>视频提到 Chromium 的多进程架构作为共享内存 IPC 的例子：浏览器进程管理 UI 和 I/O；渲染进程处理网页 HTML、JavaScript 和图片；插件进程处理特定插件内容。不同标签页通常由不同渲染进程承担，因此一个页面崩溃时其他标签页可能继续工作。仿真软件、游戏引擎、数据库和深度学习框架也会使用共享内存。</p>
+<h3 id="_3">消息传递：由操作系统代管交换</h3>
+<p>另一种做法是不共享地址空间，让操作系统提供 <code>send</code> 和 <code>receive</code> 接口。进程通过系统调用请求发送或接收消息；内核在自己的地址空间维护队列、邮箱或通信端点。发送者不能直接写内核邮箱，接收者也不能直接读它，双方都必须请求内核代办。</p>
+<p><img alt="视频截图：内核地址空间里的一对邮箱" src="/images/operating-systems/%E7%AC%AC04%E9%9B%86-%E9%82%AE%E7%AE%B1.png"/></p>
+<p><em>内存自上而下依次是 A 的地址空间、B 的地址空间，最下面一块属于内核。内核区里有两个邮箱：蓝信封队列 A to B，红信封队列 B to A。A 发出消息只是把信封投进上半格，B 要自己来取——两个进程的地址空间始终没有交集。</em></p>
+<p>通信设施可按需采用同步或异步操作，也可限制缓冲区容量。若双方都要同时发送，可用两个方向相反的队列实现全双工通信——画面里的两个邮箱正是这个意思。管道、套接字和远程过程调用都是消息传递相关机制，具体实现因系统而异。</p>
+<p>视频提到 Mach 系操作系统使用 <strong>port（端口）</strong> 概念：消息发往端口，而不是抽象地“发给进程”。同一进程可以维护多条通信链接；一个监听端口还可以接收连接请求，再建立双方专用的通信关系。</p>
+<p><img alt="视频截图：Mach 风格的端口" src="/images/operating-systems/%E7%AC%AC04%E9%9B%86-Port%E7%AB%AF%E5%8F%A3.png"/></p>
+<p><em>A 与 B 之间那条线叫 Link，两端连的其实是内核里由 PORT 结构代表的一格；C 也在系统中，但没有端口就连不上去。端口住在内核地址空间，进程只持有它的引用。</em></p>
+<p>消息传递的优点是双方不必共享内存，也不必位于同一台机器。网络可以把这个模型从本地进程间扩展到跨机器通信。客户端—服务器通常使用套接字：IP 地址标识承载服务器进程的主机，端口标识服务的通信入口。客户端和服务器本质上是运行在主机上的进程，用 <code>localhost</code> 时也可以在同一台机器上通信。</p>
+<h3 id="ipc">两种 IPC 的取舍</h3>
+<p><img alt="视频截图：共享内存的地址空间重叠" src="/images/operating-systems/%E7%AC%AC04%E9%9B%86-%E4%B8%A4%E7%A7%8DIPC%E5%AF%B9%E7%85%A7.png"/></p>
+<p><em>左侧 P1 与 P2 的圆相交，交集就是共享区域；右侧把 P1、P2、OS 分成三条泳道，后续消息传递的对照正是让两条泳道之间不再相交。</em></p>
+<p>共享内存初始化并映射后，应用可直接访问数据，速度接近普通内存访问，适合高吞吐；但同步和数据一致性责任较多。消息传递保留进程隔离、接口清晰，也适用于跨机器，但每次发送和接收都需要内核参与和数据传递。</p>
+<p>视频强调一句常被忽略的话：消息传递在绝大多数应用里已经够快。“共享内存更快”不等于“消息传递不可用”。</p>
+<p>← <a href="/2026/12/07/core-dumped-os-03/">上一集</a><br/>
+<a href="/2026/12/07/core-dumped-os-05/">下一集</a> →</p></div>
+<footer class="post-footer">
+<div class="post-nav"><div class="post-nav-prev"><i class="fa fa-chevron-left"></i><a href="/2026/12/07/core-dumped-os-03/" rel="prev">上一集</a></div><div class="post-nav-next"><a href="/2026/12/07/core-dumped-os-05/" rel="next">下一集</a><i class="fa fa-chevron-right"></i></div></div>
+</footer>
+</article>
+</main>
+<nav class="pagination">
+<div class="pagination-placeholder"></div>
+</nav>
+</div>
+</div>
+<footer class="footer-container">
+<div class="footer-content">
+<p class="footer-text">
+      © 2026
+      <a href="https://github.com/touyoutaaa" target="_blank">touyoutaaa</a>.
+      All Rights Reserved.
+    </p>
+</div>
+</footer>
+<div class="to-top">
+<svg aria-hidden="true" class="icon">
+<use xlink:href="#icon-arrowup"></use>
+</svg>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const toTop = document.querySelector('.to-top');
+    if (!toTop) return;
+
+    const hasGsap = typeof gsap !== 'undefined';
+
+    if (hasGsap) {
+      // 初始隐藏状态
+      gsap.set(toTop, { opacity: 0, scale: 0.6, display: 'none' });
+
+      let isVisible = false;
+
+      window.addEventListener('scroll', function () {
+        const shouldShow = window.scrollY > window.innerHeight;
+
+        if (shouldShow && !isVisible) {
+          isVisible = true;
+          gsap.killTweensOf(toTop);
+          gsap.set(toTop, { display: 'flex' });
+          gsap.to(toTop, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.4,
+            ease: 'back.out(1.7)'
+          });
+        } else if (!shouldShow && isVisible) {
+          isVisible = false;
+          gsap.killTweensOf(toTop);
+          gsap.to(toTop, {
+            opacity: 0,
+            scale: 0.6,
+            duration: 0.3,
+            ease: 'power2.in',
+            onComplete: () => {
+              if (!isVisible) gsap.set(toTop, { display: 'none' });
+            }
+          });
+        }
+      });
+
+      // Hover 交互与磁性效果在 animation.js 中全局托管
+    } else {
+      // 优雅降级：传统滚动监听
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > window.innerHeight) {
+          toTop.style.display = 'flex';
+        } else {
+          toTop.style.display = 'none';
+        }
+      });
+    }
+
+    // 点击事件
+    toTop.addEventListener('click', function () {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      });
+    });
+  });
+</script>
+<script src="/js/animation.js"></script>
+<script src="/js/highlight.js"></script>
+<script src="/js/image-viewer.js"></script>
+<script src="/js/home-hero.js"></script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<!-- 字体 (霞鹜文楷 LXGW WenKai Webfont) -->
+<link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
+<link href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.min.css" rel="stylesheet"/>
+<!-- favicon -->
+<link href="/images/favicon-64.png" rel="icon" type="image/png"/>
+<link href="/images/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="#09090b" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<meta content="#ffffff" media="(prefers-color-scheme: light)" name="theme-color"/>
+<link href="/css/style.css?v=20261122" rel="stylesheet"/>
+<!-- activeTitle -->
+<!-- inactiveTitle -->
+<title>Core Dumped 操作系统系列</title>
+<!-- 注入配置到全局变量 -->
+<script>
+    window.SITE_CONFIG = {
+      root: '/',
+      activeTitle: 'Core Dumped 操作系统系列',
+      inactiveTitle: 'touyoutaaa',
+      gsap: {"enable":true,"entrance_stagger":0.08,"scroll_trigger":true,"parallax":true,"hover_effect":true}
+    };
+  </script>
+<!-- 引入 GSAP 核心库及 ScrollTrigger 插件 -->
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<!-- 加载JS文件 -->
+<script src="/js/head.js"></script>
+<script src="/js/iconfont.js"></script>
+<script src="/js/header.js"></script>
+<meta content="官方播放列表《Operating Systems Theory》的逐集中文学习笔记。每章按视频讲解顺序整理，保留主要论证、案例、技术细节和适用范围。内容依据 YouTube 自动字幕改写，字幕可能存在转写误差；赞助及订阅口播已略去。" name="description"/><meta content="Hexo 8.1.1" name="generator"/><meta content="touyoutaaa 的个人博客：Rust 后端、系统设计与 AI 工程实践，以及工业边缘与具身机器人项目记录。" name="description"/></head>
+<body class="">
+<div id="swiper-container">
+<img alt="" decoding="async" fetchpriority="high" sizes="100vw" src="/images/hero-1920.jpg" srcset="/images/hero-960.jpg 960w, /images/hero-1920.jpg 1920w"/>
+<div class="shadow"></div>
+<div class="hero-copy">
+<p class="hero-kicker">POST</p>
+<h1 aria-label="Love Life Love Coding Love You" class="hero-title" data-typewriter="Love Life Love Coding Love You">
+</h1>
+</div>
+</div>
+<div class="body-page-view"><div class="header-top" id="header-container">
+<div class="logo">
+<a href="/">
+       云辇103
+    </a>
+</div>
+<button aria-expanded="false" aria-label="Toggle Menu" class="menu-toggle">
+<span class="line line-1"></span>
+<span class="line line-2"></span>
+<span class="line line-3"></span>
+</button>
+<nav class="nav-menu">
+<ul class="nav-list">
+<li>
+<a href="/">首页</a>
+</li>
+<li>
+<a href="/posts">文章</a>
+</li>
+<li>
+<a href="/projects">项目</a>
+</li>
+<li>
+<a href="/stats">统计</a>
+</li>
+<li>
+<a href="/about">关于</a>
+</li>
+</ul>
+</nav>
+</div>
+<div class="post-page">
+<main class="post-container">
+<article class="post-article">
+<header class="post-header">
+<h1 class="post-title">Core Dumped 操作系统系列</h1>
+<div class="post-meta"><div class="meta-item"><p class="post-time">2026-12-07 00:00</p></div><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" rel="tag">操作系统</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/" rel="tag">计算机基础</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/Core-Dumped/" rel="tag">Core-Dumped</a></p></div>
+</header>
+<div class="post-content">
+<blockquote>
+<p>官方播放列表《Operating Systems Theory》的逐集中文学习笔记。每章按视频讲解顺序整理，保留主要论证、案例、技术细节和适用范围。内容依据 YouTube 自动字幕改写，字幕可能存在转写误差；赞助及订阅口播已略去。</p>
+</blockquote>
+<h2 id="_1">系列概念路线</h2>
+<ol>
+<li>从程序和进程的区别开始，理解进程上下文、PCB 与上下文切换。</li>
+<li>了解用户态、内核态、系统调用、中断和定时器如何共同控制 CPU 与设备。</li>
+<li>理解进程间通信，以及线程如何支持单进程内的多个执行流。</li>
+<li>比较并发与并行，学习 CPU 调度、竞态条件和共享数据同步问题。</li>
+<li>通过 ABI、硬件上下文保存和内存边界检查理解系统兼容性与隔离。</li>
+</ol>
+<h2 id="_2">逐集笔记</h2>
+<ul>
+<li><a href="/2026/12/07/core-dumped-os-01/">第 01 集：程序与进程</a> — A PROGRAM is not a PROCESS.</li>
+<li><a href="/2026/12/07/core-dumped-os-02/">第 02 集：进程上下文与 PCB</a> — The Most Successful Idea in Computer Science</li>
+<li><a href="/2026/12/07/core-dumped-os-03/">第 03 集：用户态、内核态与系统调用</a> — How a Single Bit Inside Your Processor Shields Your Operating System's Integrity</li>
+<li><a href="/2026/12/07/core-dumped-os-04/">第 04 集：进程间通信：共享内存与消息传递</a> — IPC: To Share Memory Or To Send Messages</li>
+<li><a href="/2026/12/07/core-dumped-os-05/">第 05 集：单核处理器上的线程</a> — Why Are Threads Needed On Single Core Processors</li>
+<li><a href="/2026/12/07/core-dumped-os-06/">第 06 集：多核系统上的线程与并行</a> — Threads On Multicore Systems</li>
+<li><a href="/2026/12/07/core-dumped-os-07/">第 07 集：应用程序为何依赖操作系统</a> — Why Applications Are Operating-System Specific</li>
+<li><a href="/2026/12/07/core-dumped-os-08/">第 08 集：多任务切换中的硬件支持</a> — How Hardware Assist Software When Multitasking</li>
+<li><a href="/2026/12/07/core-dumped-os-09/">第 09 集：CPU 调度算法</a> — The Fancy Algorithms That Make Your Computer Feel Smoother</li>
+<li><a href="/2026/12/07/core-dumped-os-10/">第 10 集：竞态条件</a> — The Weirdest Bug in Programming - Race Conditions</li>
+<li><a href="/2026/12/07/core-dumped-os-11/">第 11 集：进程间内存隔离</a> — Why Can't Programs Access Each Other's Memory?</li>
+</ul>
+<h2 id="_3">术语索引</h2>
+<table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Process，进程</td>
+<td>运行中的程序及其执行上下文、资源和状态。</td>
+</tr>
+<tr>
+<td>Thread，线程</td>
+<td>进程内独立调度的执行流，有自己的程序计数器、寄存器状态和栈。</td>
+</tr>
+<tr>
+<td>PCB，进程控制块</td>
+<td>操作系统记录进程状态、CPU 状态、内存和资源信息的数据结构。</td>
+</tr>
+<tr>
+<td>Context switch，上下文切换</td>
+<td>保存当前任务状态并恢复另一个任务状态的过程。</td>
+</tr>
+<tr>
+<td>User mode / Kernel mode</td>
+<td>用户态限制特权操作；内核态允许操作系统执行受保护指令。</td>
+</tr>
+<tr>
+<td>System call，系统调用</td>
+<td>用户程序请求操作系统提供受保护服务的接口。</td>
+</tr>
+<tr>
+<td>IPC，进程间通信</td>
+<td>不同进程交换数据的机制，常见模型有共享内存和消息传递。</td>
+</tr>
+<tr>
+<td>CPU burst / I/O burst</td>
+<td>连续执行 CPU 指令的阶段 / 等待 I/O 或事件的阶段。</td>
+</tr>
+<tr>
+<td>Concurrency / Parallelism</td>
+<td>多任务交替推进 / 多任务在不同执行核心上同时运行。</td>
+</tr>
+<tr>
+<td>Race condition，竞态条件</td>
+<td>结果取决于并发执行流访问共享资源的时序和顺序。</td>
+</tr>
+<tr>
+<td>ABI，应用二进制接口</td>
+<td>规定二进制程序在特定操作系统和架构下如何传递调用和数据。</td>
+</tr>
+<tr>
+<td>Dispatch latency，分派延迟</td>
+<td>分派器停止一个任务并启动另一个任务所需的时间。</td>
+</tr>
+<tr>
+<td>Starvation，饥饿</td>
+<td>调度策略使任务长期得不到 CPU 或其他资源。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_4">复习问题</h2>
+<ol>
+<li>同一个可执行程序为什么能对应多个不同进程？解释器和源文件分别处于什么角色？</li>
+<li>为什么上下文切换不能只保存程序计数器？进程的哪些资源也属于执行上下文？</li>
+<li>用户态怎样通过系统调用使用硬件？定时器中断又如何实现抢占？</li>
+<li>共享内存和消息传递各自把哪些职责交给应用或操作系统？</li>
+<li>线程与进程分别共享和独占哪些状态？线程为什么各自需要栈？</li>
+<li>并发与并行有什么区别？数据并行与任务并行的拆分方式分别是什么？</li>
+<li>相同 CPU 架构为何仍不能保证跨操作系统运行？ABI 与可执行文件格式分别规定什么？</li>
+<li>中断到来时，CPU 为什么需要硬件帮助保存状态？视频介绍了哪些硬件方案？</li>
+<li>FCFS 的 convoy effect 如何发生？SJF 为什么能降低平均等待时间，又为何难以完美实现？</li>
+<li>时间片过长和过短分别有什么代价？响应时间与周转时间有什么区别？</li>
+<li>优先级调度为何会饥饿？老化和多级反馈队列分别如何缓解？</li>
+<li>为什么普通变量的读—改—写可能丢更新？共享标志变量为何也可能产生竞态？</li>
+<li>基址和界限寄存器怎样限制访存？操作系统在上下文切换中需要更新什么？</li>
+</ol></div>
+<footer class="post-footer">
+<div class="post-nav"><div class="post-nav-prev"></div><div class="post-nav-next"><a href="/2026/12/07/core-dumped-os-01/" rel="next">第 01 集：程序与进程</a><i class="fa fa-chevron-right"></i></div></div>
+</footer>
+</article>
+</main>
+<nav class="pagination">
+<div class="pagination-placeholder"></div>
+</nav>
+</div>
+</div>
+<footer class="footer-container">
+<div class="footer-content">
+<p class="footer-text">
+      © 2026
+      <a href="https://github.com/touyoutaaa" target="_blank">touyoutaaa</a>.
+      All Rights Reserved.
+    </p>
+</div>
+</footer>
+<div class="to-top">
+<svg aria-hidden="true" class="icon">
+<use xlink:href="#icon-arrowup"></use>
+</svg>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const toTop = document.querySelector('.to-top');
+    if (!toTop) return;
+
+    const hasGsap = typeof gsap !== 'undefined';
+
+    if (hasGsap) {
+      // 初始隐藏状态
+      gsap.set(toTop, { opacity: 0, scale: 0.6, display: 'none' });
+
+      let isVisible = false;
+
+      window.addEventListener('scroll', function () {
+        const shouldShow = window.scrollY > window.innerHeight;
+
+        if (shouldShow && !isVisible) {
+          isVisible = true;
+          gsap.killTweensOf(toTop);
+          gsap.set(toTop, { display: 'flex' });
+          gsap.to(toTop, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.4,
+            ease: 'back.out(1.7)'
+          });
+        } else if (!shouldShow && isVisible) {
+          isVisible = false;
+          gsap.killTweensOf(toTop);
+          gsap.to(toTop, {
+            opacity: 0,
+            scale: 0.6,
+            duration: 0.3,
+            ease: 'power2.in',
+            onComplete: () => {
+              if (!isVisible) gsap.set(toTop, { display: 'none' });
+            }
+          });
+        }
+      });
+
+      // Hover 交互与磁性效果在 animation.js 中全局托管
+    } else {
+      // 优雅降级：传统滚动监听
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > window.innerHeight) {
+          toTop.style.display = 'flex';
+        } else {
+          toTop.style.display = 'none';
+        }
+      });
+    }
+
+    // 点击事件
+    toTop.addEventListener('click', function () {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      });
+    });
+  });
+</script>
+<script src="/js/animation.js"></script>
+<script src="/js/highlight.js"></script>
+<script src="/js/image-viewer.js"></script>
+<script src="/js/home-hero.js"></script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<!-- 字体 (霞鹜文楷 LXGW WenKai Webfont) -->
+<link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
+<link href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.min.css" rel="stylesheet"/>
+<!-- favicon -->
+<link href="/images/favicon-64.png" rel="icon" type="image/png"/>
+<link href="/images/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="#09090b" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<meta content="#ffffff" media="(prefers-color-scheme: light)" name="theme-color"/>
+<link href="/css/style.css?v=20261122" rel="stylesheet"/>
+<!-- activeTitle -->
+<!-- inactiveTitle -->
+<title>第 08 集：多任务切换中的硬件支持</title>
+<!-- 注入配置到全局变量 -->
+<script>
+    window.SITE_CONFIG = {
+      root: '/',
+      activeTitle: '第 08 集：多任务切换中的硬件支持',
+      inactiveTitle: 'touyoutaaa',
+      gsap: {"enable":true,"entrance_stagger":0.08,"scroll_trigger":true,"parallax":true,"hover_effect":true}
+    };
+  </script>
+<!-- 引入 GSAP 核心库及 ScrollTrigger 插件 -->
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<!-- 加载JS文件 -->
+<script src="/js/head.js"></script>
+<script src="/js/iconfont.js"></script>
+<script src="/js/header.js"></script>
+<meta content="原标题：How Hardware Assist Software When Multitasking" name="description"/><meta content="Hexo 8.1.1" name="generator"/><meta content="touyoutaaa 的个人博客：Rust 后端、系统设计与 AI 工程实践，以及工业边缘与具身机器人项目记录。" name="description"/></head>
+<body class="">
+<div id="swiper-container">
+<img alt="" decoding="async" fetchpriority="high" sizes="100vw" src="/images/hero-1920.jpg" srcset="/images/hero-960.jpg 960w, /images/hero-1920.jpg 1920w"/>
+<div class="shadow"></div>
+<div class="hero-copy">
+<p class="hero-kicker">POST</p>
+<h1 aria-label="Love Life Love Coding Love You" class="hero-title" data-typewriter="Love Life Love Coding Love You">
+</h1>
+</div>
+</div>
+<div class="body-page-view"><div class="header-top" id="header-container">
+<div class="logo">
+<a href="/">
+       云辇103
+    </a>
+</div>
+<button aria-expanded="false" aria-label="Toggle Menu" class="menu-toggle">
+<span class="line line-1"></span>
+<span class="line line-2"></span>
+<span class="line line-3"></span>
+</button>
+<nav class="nav-menu">
+<ul class="nav-list">
+<li>
+<a href="/">首页</a>
+</li>
+<li>
+<a href="/posts">文章</a>
+</li>
+<li>
+<a href="/projects">项目</a>
+</li>
+<li>
+<a href="/stats">统计</a>
+</li>
+<li>
+<a href="/about">关于</a>
+</li>
+</ul>
+</nav>
+</div>
+<div class="post-page">
+<main class="post-container">
+<article class="post-article">
+<header class="post-header">
+<h1 class="post-title">第 08 集：多任务切换中的硬件支持</h1>
+<div class="post-meta"><div class="meta-item"><p class="post-time">2026-12-07 00:00</p></div><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" rel="tag">操作系统</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/" rel="tag">计算机基础</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/Core-Dumped/" rel="tag">Core-Dumped</a></p></div>
+</header>
+<div class="post-content">
+<blockquote>
+<p>原标题：How Hardware Assist Software When Multitasking</p>
+</blockquote>
+<p><a href="https://www.youtube.com/watch?v=1HHeyUVz43k">观看原视频</a></p>
+<p><a href="/2026/12/07/core-dumped-operating-systems/">返回系列总览</a></p>
+<h3 id="_1">中断切换为何不能只靠软件</h3>
+<p>上下文切换要保存程序计数器、寄存器、标志位和栈指针等。进程运行时，程序计数器指向下一条指令，栈指针指向它自己的栈。若中断到来后 CPU 直接把程序计数器改成中断处理程序入口，那么软件开始执行第一条处理指令时，原进程的程序计数器已经被覆盖。</p>
+<p>软件能想到的第一个办法，是让处理程序自己把寄存器压进栈：</p>
+<p><img alt="视频截图：处理程序用 PUSH 序列保存现场" src="/images/operating-systems/%E7%AC%AC08%E9%9B%86-%E8%BD%AF%E4%BB%B6%E4%BF%9D%E5%AD%98%E5%AF%84%E5%AD%98%E5%99%A8.png"/></p>
+<p><em>CPU 里是 REG 0～3、flags、指令寄存器 <code>PUSH R1</code>、程序计数器 1019、栈指针 2104。右侧代码块是 <code>LOAD SP 2100</code> 之后紧跟的一串 <code>PUSH R0/R1/R2/R3/flags/SP</code>——看起来只要这几行，现场就存下来了。</em></p>
+<p>问题在于这段代码开始执行之前，栈指针本身必须先是对的。当前栈指针可能仍指向用户进程的栈；若先改栈指针，又会覆盖原来的栈指针值。把旧栈指针先存到某个内存位置可以解决其中一个问题，却补不回已经被中断入口覆盖的程序计数器。这就是软件必须依赖处理器硬件的原因。</p>
+<h3 id="_2">两类硬件辅助办法</h3>
+<p>不同架构实现各异，视频给出两种概括性设计。它先给了一条判断标准：</p>
+<blockquote>
+<p>任何支持中断的架构，都必须提供某种机制，避免丢失被打断进程的状态。</p>
+</blockquote>
+<ol>
+<li><strong>多组寄存器。</strong> 处理器准备通用寄存器组与特权寄存器组。发生中断时，CPU 切换到内核态并改用特权组，保留原用户寄存器组不动。</li>
+</ol>
+<p><img alt="视频截图：CPU 里同时放着三套寄存器组" src="/images/operating-systems/%E7%AC%AC08%E9%9B%86-%E5%A4%9A%E7%BB%84%E5%AF%84%E5%AD%98%E5%99%A8.png"/></p>
+<p><em>左侧 Timer 显示 174，中间 CPU 内部叠着三组寄存器（分别对应右侧的 Excel、Firefox、Word 三个进程），每组都有自己的 REG 0～3、flags、栈指针、指令寄存器和程序计数器。被打断的那一组原封不动地留在芯片里，没有被“借走”。</em></p>
+<p>内核随后读取被停用的寄存器，把值复制到相应进程的 PCB；再从下一个 PCB 取状态，恢复到活动寄存器组：</p>
+<p><img alt="视频截图：内核把停用的寄存器组抄进 PCB" src="/images/operating-systems/%E7%AC%AC08%E9%9B%86-%E5%AF%84%E5%AD%98%E5%99%A8%E7%BB%84%E6%8A%84%E5%85%A5PCB.png"/></p>
+<p><em>CPU 分成 Common register set 与 Privilege register set 两组。中断到来时它切到特权组，普通组留在原处；右侧内核代码把这些 <code>Disabled</code> 寄存器的值逐条搬进 PCB（画面下方的 PCB{...} 槽位），旧进程的状态一条都没丢。定时器设置好后，特权返回指令切回用户态和普通寄存器组，进程从原位置继续执行。</em></p>
+<p>只准备少数关键寄存器的备份，可能比复制整套复杂寄存器成本低，这是这种方案的取舍所在。</p>
+<ol>
+<li><strong>硬件自动保存关键状态。</strong> CPU 在跳到处理程序之前，先把程序计数器和栈指针等必要状态自动保存到内核栈或预定内存位置：</li>
+</ol>
+<p><img alt="视频截图：硬件自动 PUSH PC 与 SP 到内核栈" src="/images/operating-systems/%E7%AC%AC08%E9%9B%86-%E7%A1%AC%E4%BB%B6%E5%85%A5%E6%A0%88.png"/></p>
+<p><em>右侧内存自上而下是 OS 区、内核栈、Interrupt handler。栈顶三格黄色是硬件自己压进去的 PUSH PC 4200、PUSH SP 8200 和 SYS Stack Pointer 3644；CPU 的 Sys Stack Pointer 也已经切到 3644。软件这时才接手，保存其余通用寄存器。</em></p>
+<p>这样解决了“软件尚未运行就已丢失入口状态”的问题。</p>
+<p>还有架构会让硬件自动保存更多上下文。例如 x86 体系结构中的任务状态段（TSS）及相关任务寄存器，可以指向操作系统管理的特殊结构，处理器可自动把寄存器状态写入该结构：</p>
+<p><img alt="视频截图：Task Register 指向内核里的任务结构" src="/images/operating-systems/%E7%AC%AC08%E9%9B%86-%E7%A1%AC%E4%BB%B6%E4%BB%BB%E5%8A%A1%E5%88%87%E6%8D%A2.png"/></p>
+<p><em>CPU 里多出一个 Task Register，值为 4200；黄色虚线指向 OS 地址空间中 4200 处那一格。切换任务时，处理器就是照着这个指针把整组寄存器写进去的。</em></p>
+<p>视频强调，这些机制在不同架构上的细节差异很大，示意过程是简化说明，并非所有现代系统都会采用完整的硬件任务切换。</p>
+<p><strong>本集串联要点：</strong>操作系统软件决定保存谁、恢复谁以及调度谁；硬件必须保证进入中断处理时最关键的旧状态还在。</p>
+<p>← <a href="/2026/12/07/core-dumped-os-07/">上一集</a><br/>
+<a href="/2026/12/07/core-dumped-os-09/">下一集</a> →</p></div>
+<footer class="post-footer">
+<div class="post-nav"><div class="post-nav-prev"><i class="fa fa-chevron-left"></i><a href="/2026/12/07/core-dumped-os-07/" rel="prev">上一集</a></div><div class="post-nav-next"><a href="/2026/12/07/core-dumped-os-09/" rel="next">下一集</a><i class="fa fa-chevron-right"></i></div></div>
+</footer>
+</article>
+</main>
+<nav class="pagination">
+<div class="pagination-placeholder"></div>
+</nav>
+</div>
+</div>
+<footer class="footer-container">
+<div class="footer-content">
+<p class="footer-text">
+      © 2026
+      <a href="https://github.com/touyoutaaa" target="_blank">touyoutaaa</a>.
+      All Rights Reserved.
+    </p>
+</div>
+</footer>
+<div class="to-top">
+<svg aria-hidden="true" class="icon">
+<use xlink:href="#icon-arrowup"></use>
+</svg>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const toTop = document.querySelector('.to-top');
+    if (!toTop) return;
+
+    const hasGsap = typeof gsap !== 'undefined';
+
+    if (hasGsap) {
+      // 初始隐藏状态
+      gsap.set(toTop, { opacity: 0, scale: 0.6, display: 'none' });
+
+      let isVisible = false;
+
+      window.addEventListener('scroll', function () {
+        const shouldShow = window.scrollY > window.innerHeight;
+
+        if (shouldShow && !isVisible) {
+          isVisible = true;
+          gsap.killTweensOf(toTop);
+          gsap.set(toTop, { display: 'flex' });
+          gsap.to(toTop, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.4,
+            ease: 'back.out(1.7)'
+          });
+        } else if (!shouldShow && isVisible) {
+          isVisible = false;
+          gsap.killTweensOf(toTop);
+          gsap.to(toTop, {
+            opacity: 0,
+            scale: 0.6,
+            duration: 0.3,
+            ease: 'power2.in',
+            onComplete: () => {
+              if (!isVisible) gsap.set(toTop, { display: 'none' });
+            }
+          });
+        }
+      });
+
+      // Hover 交互与磁性效果在 animation.js 中全局托管
+    } else {
+      // 优雅降级：传统滚动监听
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > window.innerHeight) {
+          toTop.style.display = 'flex';
+        } else {
+          toTop.style.display = 'none';
+        }
+      });
+    }
+
+    // 点击事件
+    toTop.addEventListener('click', function () {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      });
+    });
+  });
+</script>
+<script src="/js/animation.js"></script>
+<script src="/js/highlight.js"></script>
+<script src="/js/image-viewer.js"></script>
+<script src="/js/home-hero.js"></script>
+</body>
+</html>

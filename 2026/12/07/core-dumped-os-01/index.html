@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<!-- 字体 (霞鹜文楷 LXGW WenKai Webfont) -->
+<link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
+<link href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.min.css" rel="stylesheet"/>
+<!-- favicon -->
+<link href="/images/favicon-64.png" rel="icon" type="image/png"/>
+<link href="/images/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="#09090b" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<meta content="#ffffff" media="(prefers-color-scheme: light)" name="theme-color"/>
+<link href="/css/style.css?v=20261122" rel="stylesheet"/>
+<!-- activeTitle -->
+<!-- inactiveTitle -->
+<title>第 01 集：程序与进程</title>
+<!-- 注入配置到全局变量 -->
+<script>
+    window.SITE_CONFIG = {
+      root: '/',
+      activeTitle: '第 01 集：程序与进程',
+      inactiveTitle: 'touyoutaaa',
+      gsap: {"enable":true,"entrance_stagger":0.08,"scroll_trigger":true,"parallax":true,"hover_effect":true}
+    };
+  </script>
+<!-- 引入 GSAP 核心库及 ScrollTrigger 插件 -->
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<!-- 加载JS文件 -->
+<script src="/js/head.js"></script>
+<script src="/js/iconfont.js"></script>
+<script src="/js/header.js"></script>
+<meta content="原标题：A PROGRAM is not a PROCESS." name="description"/><meta content="Hexo 8.1.1" name="generator"/><meta content="touyoutaaa 的个人博客：Rust 后端、系统设计与 AI 工程实践，以及工业边缘与具身机器人项目记录。" name="description"/></head>
+<body class="">
+<div id="swiper-container">
+<img alt="" decoding="async" fetchpriority="high" sizes="100vw" src="/images/hero-1920.jpg" srcset="/images/hero-960.jpg 960w, /images/hero-1920.jpg 1920w"/>
+<div class="shadow"></div>
+<div class="hero-copy">
+<p class="hero-kicker">POST</p>
+<h1 aria-label="Love Life Love Coding Love You" class="hero-title" data-typewriter="Love Life Love Coding Love You">
+</h1>
+</div>
+</div>
+<div class="body-page-view"><div class="header-top" id="header-container">
+<div class="logo">
+<a href="/">
+       云辇103
+    </a>
+</div>
+<button aria-expanded="false" aria-label="Toggle Menu" class="menu-toggle">
+<span class="line line-1"></span>
+<span class="line line-2"></span>
+<span class="line line-3"></span>
+</button>
+<nav class="nav-menu">
+<ul class="nav-list">
+<li>
+<a href="/">首页</a>
+</li>
+<li>
+<a href="/posts">文章</a>
+</li>
+<li>
+<a href="/projects">项目</a>
+</li>
+<li>
+<a href="/stats">统计</a>
+</li>
+<li>
+<a href="/about">关于</a>
+</li>
+</ul>
+</nav>
+</div>
+<div class="post-page">
+<main class="post-container">
+<article class="post-article">
+<header class="post-header">
+<h1 class="post-title">第 01 集：程序与进程</h1>
+<div class="post-meta"><div class="meta-item"><p class="post-time">2026-12-07 00:00</p></div><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" rel="tag">操作系统</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/" rel="tag">计算机基础</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/Core-Dumped/" rel="tag">Core-Dumped</a></p></div>
+</header>
+<div class="post-content">
+<blockquote>
+<p>原标题：A PROGRAM is not a PROCESS.</p>
+</blockquote>
+<p><a href="https://www.youtube.com/watch?v=7ge7u5VUSbE">观看原视频</a></p>
+<p><a href="/2026/12/07/core-dumped-operating-systems/">返回系列总览</a></p>
+<h3 id="_1">从“作业”到“进程”：称呼变化背后是使用方式的变化</h3>
+<p>早期批处理系统把待执行的工作称作 <strong>job</strong>。作业一份份排进队列，机器按顺序处理，一批处理完再送下一批。后来分时系统出现，多个用户通过终端轮流共享同一台机器，同一时刻在系统里的“待办”不再只有一个，而是许多个正在推进的执行流。个人电脑普及后，一个用户也会同时打开编辑器、浏览器、音乐播放器——并发从“多用户共享”变成了“单用户也要处理多任务”。</p>
+<p><img alt="视频截图：批处理时代的作业与机器" src="/images/operating-systems/%E7%AC%AC01%E9%9B%86-%E6%89%B9%E5%A4%84%E7%90%86%E4%BD%9C%E4%B8%9A.png"/></p>
+<p><em>左侧是排队的人和正在递交作业的操作员，右侧是机器内部的卡片输入、CPU 与打印机。这是 job 一词的来历：排队的是一份份交给机器的待办工作，而不是同时运行的执行流。</em></p>
+<p>日常说“CPU 在运行程序”并不算错，但当操作系统要讨论并发、调度和资源分配时，更准确的对象是 process，即<strong>进程</strong>。</p>
+<h3 id="_2">程序：完成一项任务所需的指令与数据</h3>
+<p>视频先把<strong>程序（program）</strong>描述为完成某项任务所需的指令序列和数据，也就是存放在存储设备上的那个可执行文件。它在尚未启动时是一份被动的内容：摆在那里，没人取指令、没人改数据，等待操作系统把它装载起来。</p>
+<p><img alt="视频截图：程序的本质是一串二进制" src="/images/operating-systems/%E7%AC%AC01%E9%9B%86-%E7%A8%8B%E5%BA%8F%E4%BA%8C%E8%BF%9B%E5%88%B6.png"/></p>
+<p><em>左边一列 0/1 就是文件的全部内容。上半段被当成 CPU instructions，下半段被当成 Data——同样的位，按不同的约定解读，就有了“指令”与“数据”的区别。</em></p>
+<p>程序装入内存后，CPU 才能取指令、读写数据。视频把这段内存画成一根竖条，分成四块：</p>
+<p><img alt="视频截图：程序装入内存后的 TEXT、DATA、HEAP、STACK 分区" src="/images/operating-systems/%E7%AC%AC01%E9%9B%86-%E5%86%85%E5%AD%98%E5%B8%83%E5%B1%80.png"/></p>
+<p><em>TEXT 放可执行指令，DATA 放全局变量与常量，HEAP 与 STACK 承载运行时产生的数据；右侧花括号把 TEXT 与 DATA 这一整块标为 PROGRAM。</em></p>
+<ul>
+<li><strong>代码区（text section）</strong>保存可执行指令。视频强调它的大小在运行中保持不变——指令本身不会因为执行而变长变短。</li>
+<li><strong>数据区（data section）</strong>保存全局变量、常量等数据。大小同样固定，但里面的值会随执行而改变。</li>
+<li><strong>堆（heap）</strong>供运行时动态分配。用户输入、临时结果、动态创建的对象在这里进出，占用量随时间涨落。</li>
+<li><strong>栈（stack）</strong>保存函数调用中的局部变量和返回信息，随调用深度变化。</li>
+</ul>
+<p>视频在这里埋了一个重要限定：<strong>这只是进程的内存布局，不是进程本身。</strong> TEXT 与 DATA 大小固定，所以它们确实还是“装进内存的程序”；但整块布局加上运行时数据，已经超出“程序”这个词的范围，却又仍未把进程说完——执行到哪条指令、寄存器里是什么、打开了哪些文件，都还不在图上。</p>
+<h3 id="_3">“进程是正在执行的程序”为什么不够</h3>
+<p>这是最常见的定义，也确实抓住了要点：同一份程序只有在被执行时才产生进程。但它太短，短到解释不了两件事——进程为什么能同时存在许多个，以及它们之间到底差在哪。</p>
+<p><img alt="视频截图：PROCESS 与 PROGRAM 不是同一个东西" src="/images/operating-systems/%E7%AC%AC01%E9%9B%86-%E8%BF%9B%E7%A8%8B%E5%AE%9A%E4%B9%89.png"/></p>
+<p><em>视频把 PROCESS 与 PROGRAM 用不等号并列，随后才给出那句常见定义：a program in execution。整集都在补这个定义的另一半。</em></p>
+<p>后面的内容都在补这一半：进程除了代码和数据，还拥有执行位置、寄存器状态、栈，以及操作系统为它维护的资源记录。这些在后续几集分别展开。</p>
+<h3 id="_4">同一个程序可以对应不同进程</h3>
+<p>视频用文本编辑器举例。桌面上同时打开两个文本文件——<code>script.txt</code> 和 <code>subscribe.txt</code>——操作系统可以启动同一个编辑器程序的两个实例：</p>
+<p><img alt="视频截图：同一个编辑器程序的两个进程，各有自己的内存区域" src="/images/operating-systems/%E7%AC%AC01%E9%9B%86-%E4%B8%A4%E4%B8%AA%E7%BC%96%E8%BE%91%E5%99%A8%E8%BF%9B%E7%A8%8B.png"/></p>
+<p><em>左侧两个编辑器窗口加载的是两份不同的文本；右侧内存被切成上下两段，各标为 Process 1 / Process 2 Memory region。两段里都有 Executable code 与 Process data，说明代码相同、数据各管各的。</em></p>
+<p>两个窗口执行同一份代码，所以代码区可以完全一样；但它们读写不同文件，运行时数据与内存需求也不同。一个较大的文本文件会使对应进程需要更多内存。因此“程序相同”不等于“进程相同”——它们是两条独立的执行序列，各有自己的运行数据和状态。</p>
+<h3 id="_5">编译型与解释型：被装入的到底是谁</h3>
+<p>对 C、Rust 这类<strong>编译型</strong>语言，编译器产出的可执行文件通常就是操作系统启动的那个程序：</p>
+<p><img alt="视频截图：编译型语言的产物是可直接执行的二进制" src="/images/operating-systems/%E7%AC%AC01%E9%9B%86-%E7%BC%96%E8%AF%91%E4%B8%8E%E8%A7%A3%E9%87%8A.png"/></p>
+<p><em><code>rustc</code> 和 <code>gcc</code> 各自把源码编译成 <code>main.exe</code>。操作系统装入的是这份二进制，CPU 直接取指执行，中间没有别的程序参与。</em></p>
+<p><strong>解释型</strong>语言（Python、JavaScript、Java 等）多出一层解释器：用户先让操作系统运行解释器，再由解释器读取并执行源文件。视频对此有一句关键提醒——<strong>Python 源文件本身是文本，CPU 不能直接把源代码当机器指令执行。</strong> 此时被操作系统装入并执行的是解释器本身：</p>
+<p><img alt="视频截图：解释型语言的内存里装的是解释器代码" src="/images/operating-systems/%E7%AC%AC01%E9%9B%86-%E8%A7%A3%E9%87%8A%E5%9E%8B%E7%A8%8B%E5%BA%8F%E5%86%85%E5%AD%98.png"/></p>
+<p><em>Python 进程的 TEXT 段标着 Python-Interpreter executable code，Node 进程的 TEXT 段标着 Node-JS engine executable code。源文件不是代码区的内容，它以数据形式落在堆上（HEAP 里那几块彩色小方块）。</em></p>
+<p>所以在解释型语言的进程里：代码区是解释器的机器码，<code>.py</code> 文件作为解释器处理的数据被读进进程内存，通常落在堆等数据区域。这也解释了一个常见困惑——为什么 Python 出错时报的是解释器内部的调用栈，而不是 CPU 的指令地址。</p>
+<p><strong>本集串联要点：</strong>程序是待执行的静态内容，进程是该程序开始运行后形成的活动实例。进程不止是内存布局，还包括执行状态和操作系统资源；解释器程序和被解释的源文件也要分开看。</p>
+<p><a href="/2026/12/07/core-dumped-os-02/">下一集</a> →</p></div>
+<footer class="post-footer">
+<div class="post-nav"><div class="post-nav-prev"></div><div class="post-nav-next"><a href="/2026/12/07/core-dumped-os-02/" rel="next">下一集</a><i class="fa fa-chevron-right"></i></div></div>
+</footer>
+</article>
+</main>
+<nav class="pagination">
+<div class="pagination-placeholder"></div>
+</nav>
+</div>
+</div>
+<footer class="footer-container">
+<div class="footer-content">
+<p class="footer-text">
+      © 2026
+      <a href="https://github.com/touyoutaaa" target="_blank">touyoutaaa</a>.
+      All Rights Reserved.
+    </p>
+</div>
+</footer>
+<div class="to-top">
+<svg aria-hidden="true" class="icon">
+<use xlink:href="#icon-arrowup"></use>
+</svg>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const toTop = document.querySelector('.to-top');
+    if (!toTop) return;
+
+    const hasGsap = typeof gsap !== 'undefined';
+
+    if (hasGsap) {
+      // 初始隐藏状态
+      gsap.set(toTop, { opacity: 0, scale: 0.6, display: 'none' });
+
+      let isVisible = false;
+
+      window.addEventListener('scroll', function () {
+        const shouldShow = window.scrollY > window.innerHeight;
+
+        if (shouldShow && !isVisible) {
+          isVisible = true;
+          gsap.killTweensOf(toTop);
+          gsap.set(toTop, { display: 'flex' });
+          gsap.to(toTop, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.4,
+            ease: 'back.out(1.7)'
+          });
+        } else if (!shouldShow && isVisible) {
+          isVisible = false;
+          gsap.killTweensOf(toTop);
+          gsap.to(toTop, {
+            opacity: 0,
+            scale: 0.6,
+            duration: 0.3,
+            ease: 'power2.in',
+            onComplete: () => {
+              if (!isVisible) gsap.set(toTop, { display: 'none' });
+            }
+          });
+        }
+      });
+
+      // Hover 交互与磁性效果在 animation.js 中全局托管
+    } else {
+      // 优雅降级：传统滚动监听
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > window.innerHeight) {
+          toTop.style.display = 'flex';
+        } else {
+          toTop.style.display = 'none';
+        }
+      });
+    }
+
+    // 点击事件
+    toTop.addEventListener('click', function () {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      });
+    });
+  });
+</script>
+<script src="/js/animation.js"></script>
+<script src="/js/highlight.js"></script>
+<script src="/js/image-viewer.js"></script>
+<script src="/js/home-hero.js"></script>
+</body>
+</html>

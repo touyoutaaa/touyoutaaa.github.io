@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<!-- 字体 (霞鹜文楷 LXGW WenKai Webfont) -->
+<link crossorigin="" href="https://cdn.jsdelivr.net" rel="preconnect"/>
+<link href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.min.css" rel="stylesheet"/>
+<!-- favicon -->
+<link href="/images/favicon-64.png" rel="icon" type="image/png"/>
+<link href="/images/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="#09090b" media="(prefers-color-scheme: dark)" name="theme-color"/>
+<meta content="#ffffff" media="(prefers-color-scheme: light)" name="theme-color"/>
+<link href="/css/style.css?v=20261122" rel="stylesheet"/>
+<!-- activeTitle -->
+<!-- inactiveTitle -->
+<title>第 10 集：竞态条件</title>
+<!-- 注入配置到全局变量 -->
+<script>
+    window.SITE_CONFIG = {
+      root: '/',
+      activeTitle: '第 10 集：竞态条件',
+      inactiveTitle: 'touyoutaaa',
+      gsap: {"enable":true,"entrance_stagger":0.08,"scroll_trigger":true,"parallax":true,"hover_effect":true}
+    };
+  </script>
+<!-- 引入 GSAP 核心库及 ScrollTrigger 插件 -->
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<!-- 加载JS文件 -->
+<script src="/js/head.js"></script>
+<script src="/js/iconfont.js"></script>
+<script src="/js/header.js"></script>
+<meta content="原标题：The Weirdest Bug in Programming - Race Conditions" name="description"/><meta content="Hexo 8.1.1" name="generator"/><meta content="touyoutaaa 的个人博客：Rust 后端、系统设计与 AI 工程实践，以及工业边缘与具身机器人项目记录。" name="description"/></head>
+<body class="">
+<div id="swiper-container">
+<img alt="" decoding="async" fetchpriority="high" sizes="100vw" src="/images/hero-1920.jpg" srcset="/images/hero-960.jpg 960w, /images/hero-1920.jpg 1920w"/>
+<div class="shadow"></div>
+<div class="hero-copy">
+<p class="hero-kicker">POST</p>
+<h1 aria-label="Love Life Love Coding Love You" class="hero-title" data-typewriter="Love Life Love Coding Love You">
+</h1>
+</div>
+</div>
+<div class="body-page-view"><div class="header-top" id="header-container">
+<div class="logo">
+<a href="/">
+       云辇103
+    </a>
+</div>
+<button aria-expanded="false" aria-label="Toggle Menu" class="menu-toggle">
+<span class="line line-1"></span>
+<span class="line line-2"></span>
+<span class="line line-3"></span>
+</button>
+<nav class="nav-menu">
+<ul class="nav-list">
+<li>
+<a href="/">首页</a>
+</li>
+<li>
+<a href="/posts">文章</a>
+</li>
+<li>
+<a href="/projects">项目</a>
+</li>
+<li>
+<a href="/stats">统计</a>
+</li>
+<li>
+<a href="/about">关于</a>
+</li>
+</ul>
+</nav>
+</div>
+<div class="post-page">
+<main class="post-container">
+<article class="post-article">
+<header class="post-header">
+<h1 class="post-title">第 10 集：竞态条件</h1>
+<div class="post-meta"><div class="meta-item"><p class="post-time">2026-12-07 00:00</p></div><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/" rel="tag">操作系统</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/" rel="tag">计算机基础</a></p><p class="meta-item"><a class="post-tag-none-link" href="/tags/Core-Dumped/" rel="tag">Core-Dumped</a></p></div>
+</header>
+<div class="post-content">
+<blockquote>
+<p>原标题：The Weirdest Bug in Programming - Race Conditions</p>
+</blockquote>
+<p><a href="https://www.youtube.com/watch?v=bhpzTWtee2A">观看原视频</a></p>
+<p><a href="/2026/12/07/core-dumped-operating-systems/">返回系列总览</a></p>
+<h3 id="_1">源代码的一行通常不是原子操作</h3>
+<p>初学者容易把每行源代码想成 CPU 一步执行完的动作。实际上，把两个数相加至少涉及把操作数读入寄存器、执行加法、再把结果写回内存等多个步骤。多步操作执行到一半时，线程可能被切换，或另一个核心上的线程可能同时访问同一数据。若一个操作不能作为不可分割的整体完成，就不能当作原子操作。</p>
+<p>在 POSIX 系统的 C 程序里，<code>pthread_create</code> 一类接口可以让指定函数作为新线程入口。创建之后，调用线程继续执行，不必等新线程结束。HTTP 服务可由主线程监听请求，再用工作线程处理请求。若每个工作线程只处理自己请求的数据、彼此独立，问题较少；一旦线程共同读写一个全局变量，就必须考虑同步。</p>
+<h3 id="_2">共享字符串为何出现“拼接”结果</h3>
+<p>视频作者写了一个服务器：共享字符串由一条写线程定期从句子列表中更新，多个请求处理线程读取该字符串并返回给客户。</p>
+<p><img alt="视频截图：写线程的源代码" src="/images/operating-systems/%E7%AC%AC10%E9%9B%86-%E5%86%99%E7%BA%BF%E7%A8%8B%E4%BB%A3%E7%A0%81.png"/></p>
+<p><em><code>#define STRING_SIZE 25</code>、<code>#define NUM_SENTENCES 10</code>，<code>char shared_string[STRING_SIZE] = "lorem ipsum";</code>，<code>sentences[]</code> 里是十条常见英文谚语。<code>writer_function</code> 每 5 秒用 <code>strncpy(shared_string, sentences[i], STRING_SIZE - 1)</code> 换一句，然后补上结尾的 <code>'\0'</code>。</em></p>
+<p>测试中有响应不属于原句列表，先是尾字母异常，之后观察到不同句子的片段混在一起。它第一次只在九百多万次请求中出现一次；扩展测试到约 8500 万次请求才找到更多异常。</p>
+<p>原因与 C 风格字符串表示有关：字符连续存放，以特殊的空字符结尾：</p>
+<p><img alt="视频截图：字符数组与逐字符复制" src="/images/operating-systems/%E7%AC%AC10%E9%9B%86-%E5%85%B1%E4%BA%AB%E5%AD%97%E7%AC%A6%E4%B8%B2.png"/></p>
+<p><em>上方是 <code>char shared_string[]</code> 的格子，里面是 <code>'l' 'o' 'r' 'e' 'm' ' ' 'i' 'p' 's' 'u' 'm'</code> 加一个 NULL；下方是 <code>char resp_string[12]</code>，<code>strcpy(resp_string, shared_string)</code> 逐字符复制，直到遇到终止符。</em></p>
+<p>复制或打印字符串通常要逐字符处理，直到遇到终止符；即使处理器以数据块加速，长字符串也可能分多步完成。写线程更新字符串时，操作并非一步完成。若它写到一半被操作系统抢占，字符串就处于程序从未打算暴露的中间状态。此时读线程可能恰好读到已更新的新字符和还没更新的旧字符，最终响应便混合了两个有效字符串的片段。</p>
+<h3 id="_3">竞态条件与不可预测的时序</h3>
+<p><img alt="视频截图：视频对竞态条件的定义" src="/images/operating-systems/%E7%AC%AC10%E9%9B%86-%E7%AB%9E%E6%80%81%E5%AE%9A%E4%B9%89.png"/></p>
+<p><em>原文：A software bug that occurs when the outcome of a program depends on the unpredictable order in which multiple threads, or processes, access and modify shared resources.</em></p>
+<p>抢占式系统按时间片中断任务；I/O、用户输入、网络包等其他硬件事件也可能触发中断，不必等到时间片结束。单核下交错执行就能产生竞态；多核下两个线程同时访问共享状态也会发生竞态。</p>
+<p>数据修改耗时超过一个时间片时，被切换的风险很明显，但即使操作很短也不保证安全：它可能恰好从时间片尾部开始，也可能被非定时器中断打断。</p>
+<p><img alt="视频截图：时间片与共享数据修改耗时" src="/images/operating-systems/%E7%AC%AC10%E9%9B%86-%E6%97%B6%E9%97%B4%E7%89%87%E4%B8%8E%E4%BF%AE%E6%94%B9%E8%80%97%E6%97%B6.png"/></p>
+<p><em>两条虚线界定一个 Time-quantum，中间的括号标出 Shared-data modification time。只要修改跨过了虚线边界，就会在执行到一半时被打断——这正是读写错位发生的时机。</em></p>
+<p>关闭中断来保护所有普通应用数据通常不是合理方案，因为那会损害系统对事件的响应能力。</p>
+<h3 id="_4">普通标志变量为什么不是充分同步</h3>
+<p>一个直觉方案是增加“正在写入”标志，让读线程先检查标志再访问字符串：</p>
+<p><img alt="视频截图：用 is_writing 标志保护共享字符串" src="/images/operating-systems/%E7%AC%AC10%E9%9B%86-%E6%A0%87%E5%BF%97%E5%8F%98%E9%87%8F.png"/></p>
+<p><em>左上是 <code>int is_writing</code> 与 <code>char shared_string[]</code>。Writer Thread 先 <code>is_writing = 1</code> 再 <code>strncpy</code>；Reader Thread 用 <code>while(is_writing) continue;</code> 自旋等待。右下 CPU 面板里正在比较 <code>lt (is_writing &lt; 1)</code>，结果决定是否跳出 spin-wait。</em></p>
+<p>但标志本身也是共享数据，读取、比较和根据结果行动通常由多步组成。读线程可能先把旧标志值读入寄存器，比较后被抢占；写线程将标志置为 1 并开始修改字符串，然后也被抢占。读线程恢复时，寄存器里仍是先前缓存的旧值，可能误以为字符串是安全的。</p>
+<p>某些架构上的单次写可能具有原子性，也不意味着“读取—比较—采取行动”整个序列就是原子操作。普通变量还可能受编译器优化和硬件内存顺序影响。视频提到 Peterson 算法等纯软件互斥方案依赖多项细微假设，具体会在后续同步主题展开。未经充分理解，不应把普通布尔标志当作可靠锁。</p>
+<h3 id="_5">共享计数器与丢失更新</h3>
+<p>多个线程并行寻找素数、用共享计数器记录数量，是另一类常见问题。一次 <code>counter += 1</code> 往往包含读旧值、加一、写回三步。</p>
+<p><img alt="视频截图：两个核心上的写线程各自读到同一旧值" src="/images/operating-systems/%E7%AC%AC10%E9%9B%86-%E4%B8%A2%E5%A4%B1%E6%9B%B4%E6%96%B0.png"/></p>
+<p><em>Core 0 与 Core 1 上的写线程各自持有一串待写回的值，橙色框里 1531 和 2203 是它们同时读到的起点。两边都从同一个旧值加一，最终 <code>int count</code> 停在 457，而正确结果应是 459。</em></p>
+<p>丢失更新在单核抢占下也会发生。若计数已为 10，五条线程各自发现一个素数，正确结果应是 15。假设第一条线程读取 10 并算出 11，但尚未写回就被抢占；其他四条线程依次更新内存中的计数，值到 14；第一条线程恢复后仍把先前算好的 11 写回，最终计数从 14 倒退到 11，四次更新丢失。</p>
+<p>计算机不会自动理解这些步骤之间的意图，只会按机器指令执行。由于运行时序受不可控事件影响，同一程序多跑几次可能得到不同结果，有时甚至碰巧正确。视频的服务器测试约 8500 万次请求中只有 14 次异常，说明低发生率会让竞态很难稳定复现和定位。</p>
+<p><strong>本集边界：</strong>本集解释了竞态从何而来，结尾指出要用正确的同步工具防护共享数据，但把互斥锁、原子操作等具体方案留到后续内容。</p>
+<p>← <a href="/2026/12/07/core-dumped-os-09/">上一集</a><br/>
+<a href="/2026/12/07/core-dumped-os-11/">下一集</a> →</p></div>
+<footer class="post-footer">
+<div class="post-nav"><div class="post-nav-prev"><i class="fa fa-chevron-left"></i><a href="/2026/12/07/core-dumped-os-09/" rel="prev">上一集</a></div><div class="post-nav-next"><a href="/2026/12/07/core-dumped-os-11/" rel="next">下一集</a><i class="fa fa-chevron-right"></i></div></div>
+</footer>
+</article>
+</main>
+<nav class="pagination">
+<div class="pagination-placeholder"></div>
+</nav>
+</div>
+</div>
+<footer class="footer-container">
+<div class="footer-content">
+<p class="footer-text">
+      © 2026
+      <a href="https://github.com/touyoutaaa" target="_blank">touyoutaaa</a>.
+      All Rights Reserved.
+    </p>
+</div>
+</footer>
+<div class="to-top">
+<svg aria-hidden="true" class="icon">
+<use xlink:href="#icon-arrowup"></use>
+</svg>
+</div>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const toTop = document.querySelector('.to-top');
+    if (!toTop) return;
+
+    const hasGsap = typeof gsap !== 'undefined';
+
+    if (hasGsap) {
+      // 初始隐藏状态
+      gsap.set(toTop, { opacity: 0, scale: 0.6, display: 'none' });
+
+      let isVisible = false;
+
+      window.addEventListener('scroll', function () {
+        const shouldShow = window.scrollY > window.innerHeight;
+
+        if (shouldShow && !isVisible) {
+          isVisible = true;
+          gsap.killTweensOf(toTop);
+          gsap.set(toTop, { display: 'flex' });
+          gsap.to(toTop, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.4,
+            ease: 'back.out(1.7)'
+          });
+        } else if (!shouldShow && isVisible) {
+          isVisible = false;
+          gsap.killTweensOf(toTop);
+          gsap.to(toTop, {
+            opacity: 0,
+            scale: 0.6,
+            duration: 0.3,
+            ease: 'power2.in',
+            onComplete: () => {
+              if (!isVisible) gsap.set(toTop, { display: 'none' });
+            }
+          });
+        }
+      });
+
+      // Hover 交互与磁性效果在 animation.js 中全局托管
+    } else {
+      // 优雅降级：传统滚动监听
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > window.innerHeight) {
+          toTop.style.display = 'flex';
+        } else {
+          toTop.style.display = 'none';
+        }
+      });
+    }
+
+    // 点击事件
+    toTop.addEventListener('click', function () {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      });
+    });
+  });
+</script>
+<script src="/js/animation.js"></script>
+<script src="/js/highlight.js"></script>
+<script src="/js/image-viewer.js"></script>
+<script src="/js/home-hero.js"></script>
+</body>
+</html>
