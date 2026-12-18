@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- 字体 (霞鹜文楷 LXGW WenKai Webfont) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.min.css" />
+  <!-- favicon -->
+  <link rel="icon" type="image/png" href="/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="/css/style.css?v=20261122">
+
+
+  <!-- activeTitle -->
+
+  <!-- inactiveTitle -->
+
+
+  <title>Isaac Sim 6.1 机器人仿真交互手册：从 USD 场景到 ROS 2 闭环</title>
+  <!-- 注入配置到全局变量 -->
+  <script>
+    window.SITE_CONFIG = {
+      root: '/',
+      activeTitle: 'Isaac Sim 6.1 机器人仿真交互手册：从 USD 场景到 ROS 2 闭环',
+      inactiveTitle: 'touyoutaaa',
+      gsap: {"enable":true,"entrance_stagger":0.08,"scroll_trigger":true,"parallax":true,"hover_effect":true}
+    };
+  </script>
+
+  <!-- 引入 GSAP 核心库及 ScrollTrigger 插件 -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- 加载JS文件 -->
+
+<script src="/js/head.js"></script>
+<script src="/js/iconfont.js"></script>
+<script src="/js/header.js"></script>
+
+<meta name="generator" content="Hexo 8.1.1"><meta name="description" content="按 Isaac Sim 6.1.0 GA 与 Kit SDK 110.3.0 整理 36 个交互视图，串联 USD、PhysX、传感器、ROS 2/Nav2 与 Isaac Lab。" />
+<style>
+.post-page .post-content pre.mermaid { background: #fff; color: #222; overflow-x: auto; padding: 1rem; }
+.post-page .post-content .mermaid svg { display: block; margin: auto; min-width: 640px; }
+.post-page .post-content .table-scroll { overflow-x: auto; }
+</style>
+<style>
+.isaac-guide-frame {
+  display: block;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 1000px;
+  min-height: 900px;
+  margin: 1rem 0 1.5rem;
+  border: 1px solid var(--shadow-color1, rgba(0, 0, 0, .18));
+  border-radius: 12px;
+  background: #131618;
+}
+.post-page .post-content iframe.isaac-guide-frame {
+  width: min(1500px, calc(100vw - 112px));
+  max-width: none;
+}
+@media (max-width: 640px) {
+  .isaac-guide-frame { min-height: 780px; border-radius: 8px; }
+  .post-page .post-content iframe.isaac-guide-frame { width: calc(100vw - 32px); }
+}
+</style>
+</head>
+
+  <body class="">
+    <div id="swiper-container">
+  <img src="/images/hero-1920.jpg" srcset="/images/hero-960.jpg 960w, /images/hero-1920.jpg 1920w" sizes="100vw" alt="" fetchpriority="high" decoding="async" />
+  <div class="shadow"></div>
+  <div class="hero-copy">
+    <p class="hero-kicker">POST</p>
+    <h1 class="hero-title" data-typewriter="Love Life Love Coding Love You" aria-label="Love Life Love Coding Love You">
+    </h1>
+  </div>
+</div>
+    <div class="body-page-view"><div id="header-container" class="header-top">
+  <div class="logo">
+    <a href="/">
+       云辇103
+    </a>
+  </div>
+
+  <button class="menu-toggle" aria-label="Toggle Menu" aria-expanded="false">
+    <span class="line line-1"></span>
+    <span class="line line-2"></span>
+    <span class="line line-3"></span>
+  </button>
+
+  <nav class="nav-menu">
+    <ul class="nav-list">
+
+      <li>
+        <a href="/">首页</a>
+      </li>
+
+      <li>
+        <a href="/posts">文章</a>
+      </li>
+
+      <li>
+        <a href="/projects">项目</a>
+      </li>
+
+      <li>
+        <a href="/stats">统计</a>
+      </li>
+
+      <li>
+        <a href="/about">关于</a>
+      </li>
+
+    </ul>
+  </nav>
+</div>
+
+<div class="post-page">
+  <main class="post-container">
+    <article class="post-article">
+      <header class="post-header">
+        <h1 class="post-title">Isaac Sim 6.1 机器人仿真交互手册：从 USD 场景到 ROS 2 闭环</h1>
+        <div class="post-meta">
+
+          <div class="meta-item">
+            <p class="post-time">2026-12-18 00:00</p>
+          </div>
+
+          <p class="meta-item">
+            <a class="post-tag-none-link" href="/tags/Isaac-Sim/" rel="tag">Isaac-Sim</a>
+<a class="post-tag-none-link" href="/tags/ROS2/" rel="tag">ROS2</a>
+          </p>
+
+        </div>
+      </header>
+
+      <div class="post-content"><blockquote><p>这份交互手册以 <strong>Isaac Sim 6.1.0 GA / Kit SDK 110.3.0</strong> 为版本背景，用 36 个小视图把机器人仿真的主要模块串起来。图中的流程与数值是教学示意和简化计算，并没有实际启动 Isaac Sim 仿真引擎。</p></blockquote>
+<p><a href="./guide.html" target="_blank" rel="noopener noreferrer">在新标签页打开完整交互手册（36 个视图）</a></p>
+<iframe class="isaac-guide-frame" src="./guide.html" title="Isaac Sim 6.1 机器人仿真交互手册，包含 36 个视图" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts" scrolling="no"></iframe>
+<script>
+(() => {
+  const frame = document.querySelector(".isaac-guide-frame");
+  if (!frame) return;
+  window.addEventListener("message", (event) => {
+    if (event.source !== frame.contentWindow || event.origin !== "null") return;
+    const data = event.data;
+    if (data?.type !== "isaac-sim-guide-height" ||
+        typeof data.height !== "number" || !Number.isFinite(data.height) ||
+        data.height < 1 || data.height > 10000) return;
+    const minHeight = window.matchMedia("(max-width: 640px)").matches ? 780 : 900;
+    frame.style.height = `${Math.max(minHeight, Math.ceil(data.height))}px`;
+  });
+})();
+</script>
+<h2>一条仿真闭环</h2>
+<p>理解 Isaac Sim 时，可以沿着一条机器人闭环来看：先把 USD 场景和机器人资产组织进 Stage，再确认 Prim、关节、碰撞体和物理后端；随后推进仿真时钟，由驱动和控制逻辑更新机器人状态；相机、LiDAR、IMU 等传感器生成观测，经 ROS 2 Bridge/DDS 送到外部节点；最后结合 TF、里程计和 Nav2 检查规划与控制是否闭环。</p>
+<p>这条路径把“场景描述、物理计算、传感器渲染、消息通信、机器人控制”分成了不同边界。遇到车不动、点云错位或时钟不同步时，先定位是哪一段断开，通常比从一个大场景里盲目改参数更有效。</p>
+<h2>六个模块，36 个交互视图</h2>
+<ol><li><strong>仿真架构与启动</strong>：Kit、Fabric、SimulationApp、三套时钟、6.1 迁移变化与运行条件。</li><li><strong>OpenUSD 与机器人</strong>：Stage/Prim 树、图层与引用、坐标变换，以及 URDF 导入后的检查。</li><li><strong>物理与运动控制</strong>：刚体、碰撞、Articulation、PhysX 与 Newton 后端、摩擦、关节调参、差速底盘和里程计误差。</li><li><strong>传感器与渲染</strong>：成像链路、针孔投影、深度和外参、RTX LiDAR、物理传感器与多速率采样。</li><li><strong>ROS 2 与导航</strong>：Drive Graph、TF、仿真时间、DDS 联通、ROS 2 Control 和 Nav2 闭环。</li><li><strong>合成数据与学习</strong>：Replicator 标注、域随机化、Isaac Lab 并行环境、策略部署与性能预算。</li></ol>
+<p>交互页可以通过章节菜单和前后翻页切换视图，也能展开总览目录。部分视图提供选择项、滑杆或逐步演示，用来观察一个参数改变后，系统关系与简化结果如何变化。</p>
+<h2>建议的阅读顺序</h2>
+<p>第一次阅读可以先看 <strong>系统分层 → 三套时钟 → 舞台树 → URDF 导入 → 差速底盘 → 传感器采样 → DDS 联通 → TF 与仿真时间 → Nav2 闭环</strong>。如果关注训练数据或策略，再继续看 Replicator、并行环境与策略部署。</p>
+<h3>使用边界</h3>
+<p>仿真手册覆盖的是概念和排查路径，不代替具体安装环境或真实仿真测试。PhysX/Newton 的支持范围、6.1 迁移行为和 ROS 2 集成细节应按当前安装版本及官方文档核对。可从 <a href="https://docs.isaacsim.omniverse.nvidia.com/6.1.0/" target="_blank" rel="noopener noreferrer">Isaac Sim 6.1.0 官方文档</a> 开始查阅。</p>
+<p>如果重点是 ROS 2 节点发现、QoS 匹配和 RTPS 可靠重传，可接着看 <a href="/2026/12/18/dds-middleware-interaction/">DDS 中间件交互图解</a>。</p></div>
+      <footer class="post-footer">
+        <div class="post-nav">
+          <div class="post-nav-prev"></div>
+          <div class="post-nav-next">
+            <a href="/2026/12/18/dds-middleware-interaction/" rel="next">DDS 中间件交互图解：从发现匹配到可靠重传</a>
+            <i class="fa fa-chevron-right"></i>
+          </div>
+        </div>
+      </footer>
+    </article>
+  </main>
+
+  <nav class="pagination">
+
+  <div class="pagination-placeholder"></div>
+
+</nav>
+
+</div>
+</div>
+    <footer class="footer-container">
+  <div class="footer-content">
+    <p class="footer-text">
+      © 2026
+      <a href="https://github.com/touyoutaaa" target="_blank">touyoutaaa</a>.
+      All Rights Reserved.
+    </p>
+  </div>
+</footer>
+
+
+    <div class="to-top">
+  <svg class="icon" aria-hidden="true">
+    <use xlink:href="#icon-arrowup"></use>
+  </svg>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const toTop = document.querySelector('.to-top');
+    if (!toTop) return;
+
+    const hasGsap = typeof gsap !== 'undefined';
+
+    if (hasGsap) {
+      // 初始隐藏状态
+      gsap.set(toTop, { opacity: 0, scale: 0.6, display: 'none' });
+
+      let isVisible = false;
+
+      window.addEventListener('scroll', function () {
+        const shouldShow = window.scrollY > window.innerHeight;
+
+        if (shouldShow && !isVisible) {
+          isVisible = true;
+          gsap.killTweensOf(toTop);
+          gsap.set(toTop, { display: 'flex' });
+          gsap.to(toTop, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.4,
+            ease: 'back.out(1.7)'
+          });
+        } else if (!shouldShow && isVisible) {
+          isVisible = false;
+          gsap.killTweensOf(toTop);
+          gsap.to(toTop, {
+            opacity: 0,
+            scale: 0.6,
+            duration: 0.3,
+            ease: 'power2.in',
+            onComplete: () => {
+              if (!isVisible) gsap.set(toTop, { display: 'none' });
+            }
+          });
+        }
+      });
+
+      // Hover 交互与磁性效果在 animation.js 中全局托管
+    } else {
+      // 优雅降级：传统滚动监听
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > window.innerHeight) {
+          toTop.style.display = 'flex';
+        } else {
+          toTop.style.display = 'none';
+        }
+      });
+    }
+
+    // 点击事件
+    toTop.addEventListener('click', function () {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      });
+    });
+  });
+</script>
+
+
+<script src="/js/animation.js"></script>
+<script src="/js/highlight.js"></script>
+<script src="/js/image-viewer.js"></script>
+<script src="/js/home-hero.js"></script>
+
+  <script type="module">
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.esm.min.mjs');
+      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'default' });
+      await mermaid.run({ querySelector: '.mermaid' });
+      document.querySelectorAll('.mermaid svg').forEach((svg) => {
+        svg.style.minWidth = `${svg.viewBox.baseVal.width}px`;
+      });
+    } catch (error) {
+      console.error('Mermaid diagrams could not be rendered.', error);
+    }
+  </script>
+  </body>
+</html>

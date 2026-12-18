@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Isaac Sim 6.1 · 机器人仿真交互手册</title>
+<style>
+:root{color-scheme:dark;--bg:#131618;--panel:#191d20;--elev:#20262b;--lite:#242b30;--ink:#f0f4f4;--muted:#acb7bd;--dim:#8e9ca5;--line:#343d43;--hair:#2b3338;--wire:#6d818e;--lime:#b3e871;--teal:#6dd8c7;--blue:#8ebffd;--violet:#bdabff;--amber:#ffbb7e;--rose:#ff9790;--wash:#253227;--mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;--body:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+:root[data-mode=day]{color-scheme:light;--bg:#f5f7f6;--panel:#fff;--elev:#f3f6f5;--lite:#e8eeed;--ink:#182523;--muted:#526362;--dim:#60726e;--line:#d2ddda;--hair:#dfe7e4;--wire:#8b9c9b;--lime:#466e0c;--teal:#057c70;--blue:#2268ae;--violet:#7858b3;--amber:#a45309;--rose:#b03932;--wash:#e9f3dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.55 var(--body);color:var(--ink);-webkit-font-smoothing:antialiased}h1,h2,h3,p,ol,ul,pre{margin:0}strong,b,h1,h2,h3{font-weight:600}*{scrollbar-color:var(--wire) var(--bg)}[hidden]{display:none!important}button,select,input{font:inherit;color:inherit}button,select,summary,input[type=range]{cursor:pointer}button{background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:7px}a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}button:focus-visible,summary:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--lime);outline-offset:3px}button:disabled{cursor:default;opacity:.28}button:hover:not(:disabled){color:var(--lime)}select{min-height:36px;width:100%;padding:5px 10px;background:var(--elev);border:1px solid var(--line);border-radius:9px;font-size:13px;max-width:100%;min-width:0;text-overflow:ellipsis}select:hover{border-color:var(--wire)}
+#book{max-width:1240px;margin:auto;padding:0 30px 22px}.top,.brand,.actions,.jump,.titlebar,.rowTitle,.pager,.intro,.sideTitle{display:flex;align-items:center;gap:10px}.top,.titlebar,.rowTitle,.intro,.sideTitle{justify-content:space-between}.top{min-height:80px;border-bottom:1px solid var(--line);padding-block:14px}.brand{gap:13px}.brand h1{letter-spacing:-.6px;font:650 23px/1.2 var(--body);white-space:nowrap}.brand h1 span{color:var(--lime);font-weight:560}.subbrand{padding-left:16px;border-left:1px solid var(--line);color:var(--muted);font-size:14px;margin-left:4px}.actions{gap:10px}.jump span{white-space:nowrap;font-size:12px;color:var(--muted)}#jump{width:185px}.secondary,.icon{border:1px solid var(--line);font-size:13px;min-height:36px;padding:6px 13px;border-radius:9px;background:var(--panel);white-space:nowrap}.icon{width:36px;padding:4px;border-radius:50%}.secondary:hover,.icon:enabled:hover{background:var(--elev)}#atlasBtn[aria-expanded=true]{color:var(--lime);background:var(--wash)}
+#reader{display:grid;grid-template-columns:225px minmax(0,1fr);gap:clamp(24px,3vw,48px);align-items:start;padding-top:22px}aside{min-width:0}.sideTitle{margin:6px 9px 15px;font-size:13px;line-height:22px;color:var(--muted)}.sideTitle small{font-size:12px;color:var(--dim)}#chapters{display:grid;gap:4px}#chapters button{position:relative;display:grid;grid-template-columns:25px 1fr;align-items:baseline;text-align:left;padding:12px 12px 12px 14px;gap:3px 7px;min-width:0;border-radius:11px}#chapters button:hover{background:var(--elev)}#chapters [aria-current=true]{color:var(--lime);background:var(--wash)}#chapters [aria-current=true]:before{position:absolute;width:3px;border-radius:3px;left:0;inset-block:14px;background:var(--lime);content:''}#chapters .num{color:var(--dim);font:500 12px var(--mono)}#chapters [aria-current=true] .num{color:var(--lime)}#chapters strong{font-size:15px;font-weight:550}#chapters small{grid-column:2;color:var(--muted);font-size:12px;line-height:1.6}.version{display:grid;gap:5px;margin:20px 12px 0;padding:15px 0 0;border-top:1px solid var(--line);font-size:12px;color:var(--dim)}.version b{color:var(--muted);font-weight:500;margin-bottom:2px}.version span{font:12px/1.45 var(--mono)}
+main{min-width:0}#compact{display:none}.titlebar{margin-bottom:13px}.titlebar h2,.intro h2{font-size:20px;letter-spacing:.015em}.pager{gap:7px}.pager span{font:13px var(--mono);color:var(--muted);margin-right:6px}.pager .icon{width:32px;min-height:32px}article,details{border:1px solid var(--line);background:var(--panel);border-radius:16px;min-width:0}article{padding:14px clamp(15px,1.9vw,24px) 17px}#tabs{display:flex;align-items:center;flex-wrap:wrap;gap:5px;border-bottom:1px solid var(--line);padding:0 0 13px}#tabs button{color:var(--muted);padding:7px 13px;font-size:14px;line-height:21px;border-radius:100px}#tabs button:hover{background:var(--lite);color:var(--ink)}#tabs [aria-selected=true]{color:var(--ink);background:var(--lite);font-weight:550;box-shadow:inset 0 0 0 1px var(--line)}.rowTitle{align-items:baseline;flex-wrap:wrap;gap:4px 15px;margin:16px 0 14px}.rowTitle h3{font-size:17px;line-height:1.55}.rowTitle>span,.intro span{font-size:12px;color:var(--muted)}
+#diagram{container-type:inline-size;min-width:0;line-height:1.5;padding:0 0 1px}svg{display:block;max-width:100%}svg text{font-family:var(--body);font-variant-numeric:tabular-nums}svg .tech,.mono{font-family:var(--mono)}svg line,svg path,svg rect,svg circle,svg polyline{stroke-linecap:round;stroke-linejoin:round}svg .svgnum{font:500 12px var(--mono)}.draw{width:100%;display:block}.half{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;width:100%;align-items:center}.twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.stageview{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}.stageview>.draw{margin:auto}.strip{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin:14px 0 9px}.strip:after{content:'';height:1px;flex:1;background:var(--line)}.facts{display:grid;margin-top:10px}.facts>div{display:grid;grid-template-columns:29% minmax(0,1fr);padding:9px 1px;gap:15px;border-top:1px solid var(--line);font-size:13px;align-items:baseline}.facts b{font-weight:520;color:var(--tone,var(--muted));overflow-wrap:anywhere}.facts span{overflow-wrap:anywhere}.code{background:var(--bg);padding:13px 16px;border-radius:10px;white-space:pre-wrap;line-height:1.7;font-size:12px;font-family:var(--mono);overflow-wrap:anywhere;color:var(--teal);border:1px solid var(--hair);margin:10px 0}.track{display:flex;gap:5px;margin:8px 0}.track>div{flex:1;min-width:0;text-align:center;border-radius:6px;background:color-mix(in srgb,var(--tone) 11%,var(--panel));padding:10px 4px;display:grid;align-content:center;gap:4px}.track b,.track span{overflow-wrap:anywhere}.track b{font-size:14px;font-weight:550;color:var(--tone);line-height:1.4}.track span{font-size:12px;color:var(--muted)}.stack{display:grid;gap:0}.node{position:relative;border:1px solid color-mix(in srgb,var(--tone) 42%,var(--panel));border-radius:10px;background:color-mix(in srgb,var(--tone) 8%,var(--panel));padding:12px 13px;color:var(--ink);min-width:0;overflow-wrap:anywhere}.node strong{color:var(--tone);display:block;font-size:14px;font-weight:560}.node span{display:block;font-size:13px;margin-top:3px}.node small{display:block;font:12px/1.6 var(--mono);color:var(--muted);margin-top:5px;overflow-wrap:anywhere}.stack>.node{padding:10px 15px}.down{margin-left:24px;height:22px;width:12px;color:var(--wire)}.flow{display:flex;align-items:stretch;gap:8px;margin:10px 0 12px}.flow>.node{flex:1;text-align:center;display:flex;flex-direction:column;justify-content:center}.flow>.connection{width:28px;min-width:14px;align-self:center;color:var(--wire)}.branch{display:flex;align-items:center;justify-content:center;font-size:12px;gap:8px;color:var(--muted);padding:7px}.branch svg{margin:0}.labnote{color:var(--muted);font-size:12px;line-height:1.7;overflow-wrap:anywhere;margin:8px 1px}.chipline{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:8px 0 4px}.chipline span{display:flex;align-items:center;gap:6px}.chipline i{width:11px;height:3px;border-radius:4px;background:var(--tone)}.gridlist{display:grid;gap:6px}.gridlist>div{display:grid;grid-template-columns:25px auto;position:relative;align-items:center;padding:10px 12px 10px 8px;border-radius:8px;background:var(--elev);line-height:1.55;font-size:13px}.gridlist b{color:var(--tone);font-size:14px;font-weight:560}.gridlist small{display:block;color:var(--muted);font-size:12px}.gridlist>div>span{justify-self:center;align-self:start;color:var(--tone);font:14px/1.55 var(--mono)}
+#inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:15px 20px;padding-top:15px;border-top:1px solid var(--line);margin-top:13px;align-items:end}#inputs label{display:grid;gap:6px;min-width:0}#inputs label>span{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--muted)}#inputs output{color:var(--ink);font:500 13px var(--mono);white-space:nowrap}input[type=range]{width:100%;height:34px;accent-color:var(--lime);margin:0;min-width:0}#inputs .transport{display:flex;gap:7px}#inputs .transport button{flex:1}.primary{border:1px solid var(--lime);border-radius:9px;min-height:36px;padding:6px 14px;background:var(--lime);color:var(--bg);font-size:13px;font-weight:600}.primary:enabled:hover{color:var(--bg);filter:brightness(1.09)}#finding{margin-top:14px;padding:1px 0 1px 13px;border-left:3px solid var(--tone,var(--lime));font-size:13.5px;line-height:1.8;overflow-wrap:anywhere}
+details{margin-top:13px;border-radius:12px}summary{display:flex;align-items:center;gap:12px;list-style:none;padding:13px 19px;font-size:14px;font-weight:530}summary::-webkit-details-marker{display:none}summary:after{content:'';width:7px;height:7px;border-bottom:1.5px solid var(--muted);border-right:1.5px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px)}details[open] summary:after{transform:rotate(225deg) translate(-2px,-2px)}.summaryHint{margin-left:auto;font-size:12px;color:var(--muted);font-weight:400}#notes{padding:2px 20px 16px;font-size:13px;line-height:1.8}#notes ol{padding-left:21px}#notes li{margin-bottom:5px;overflow-wrap:anywhere}#notes li::marker{color:var(--lime);font:500 12px var(--mono)}.refs{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 16px;border-top:1px solid var(--line);margin-top:13px;padding-top:12px;font-size:12.5px}.refs span{color:var(--muted)}footer{color:var(--dim);font-size:12px;line-height:1.7;padding:12px 3px 0}.cross{display:flex;flex-wrap:wrap;gap:12px;margin-block:10px}.cross button{color:var(--blue);text-align:left;justify-content:start;font-size:13px}.cross button:hover{text-decoration:underline}
+#overview{padding:20px 0}.intro{flex-wrap:wrap;gap:4px 18px}#bigmap{margin:18px 0;padding:20px;background:var(--panel);border-radius:15px;border:1px solid var(--line);text-align:center}.mapline{display:flex;align-items:stretch;justify-content:center;gap:8px}.mapline button{flex:1;max-width:490px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:15px}.mapline button:hover{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 15%,var(--panel))}.mapline svg{width:35px;align-self:center;color:var(--wire)}#catalog{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}#catalog section{padding:13px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}#catalog h3{font-size:15px;margin:2px 0 10px;color:var(--lime)}#catalog button{width:100%;justify-content:flex-start;text-align:left;gap:10px;font-size:13px;min-height:36px;border-top:1px solid var(--hair);padding:6px 0}#catalog button span{color:var(--dim);font:12px var(--mono)}
+@container (max-width:610px){.half{grid-template-columns:minmax(0,1fr);gap:11px}.half .stack .node{padding:8px 12px}.flow{flex-direction:column;align-items:stretch;gap:3px}.flow>.connection{height:20px;width:20px;transform:rotate(90deg)}.flow>.node{padding:9px 10px}.facts>div{grid-template-columns:minmax(0,1fr);gap:3px;padding:8px 1px}.twocol{gap:7px}.node{padding:10px 8px}.node strong,.track b{font-size:13px}.track.four{display:grid;grid-template-columns:1fr 1fr}.half .stageview{width:min(100%,445px);margin:auto}.chipline{gap:6px 12px}.code{padding:11px;font-size:11.5px}}
+@media(max-width:1030px){#book{padding-inline:18px}#reader{grid-template-columns:197px minmax(0,1fr);gap:17px}#chapters button{padding-inline:10px;column-gap:3px}#chapters small{font-size:11px}.subbrand{font-size:13px}.jump span{display:none}#tabs button{padding:7px 10px}#catalog{grid-template-columns:1fr 1fr}}
+@media(max-width:885px){#reader{display:block;padding-top:16px}aside,#chapter{display:none}#compact{display:block;width:min(60%,240px)}.top{min-height:66px}.subbrand{display:none}.brand h1{font-size:20px}.brand svg{width:29px}.brand{gap:9px}}
+@media(max-width:640px){#book{padding:0 13px 16px}.top{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:9px;padding:11px 0}.actions{display:contents}.jump{grid-row:2;grid-column:1/-1}#jump{width:100%}.brand h1{font-size:19px}#atlasBtn{padding-inline:10px}#reader{padding-top:10px}article{padding:0;background:none;border:none}.titlebar{margin-bottom:9px}#tabs{padding-bottom:9px;gap:4px}#tabs button{padding:6px 11px;font-size:13px}.rowTitle{margin:11px 0}.rowTitle h3{font-size:16px}#inputs{gap:8px 14px;padding-top:10px}#inputs label{gap:3px}#catalog{grid-template-columns:1fr}#bigmap{padding:14px 10px}.mapline{flex-direction:column;align-items:stretch;gap:4px}.mapline svg{transform:rotate(90deg);height:18px}.mapline button{max-width:none}.pager{gap:5px}.pager span{font-size:12px;margin-right:1px}#notes{padding:0 13px 13px}summary{padding:12px}#overview{padding-top:14px}}
+@media(max-width:365px){#book{padding-inline:8px}.top{gap:6px}.brand h1{font-size:17px}.brand svg{width:24px}.brand{gap:5px}#atlasBtn{padding:6px 8px}.pager{gap:3px}.pager span{font-size:11px}.pager .icon{width:30px}#tabs button{padding-inline:9px}#compact{width:54%}.summaryHint{font-size:11px}}
+@media(pointer:coarse){button,select,#tabs button,.pager .icon,.icon,.primary,.secondary{min-height:43px}.pager .icon,.icon{width:43px}select{font-size:16px}#compact{font-size:14px}#catalog button{min-height:44px}}
+@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.actions,#chapters,aside,.pager,#tabs,#inputs,.cross{display:none!important}#reader{display:block}#book{padding:0}article{break-inside:avoid}.top{min-height:44px;padding:0}}
+@media(min-width:1120px){#inputs.four-options{grid-template-columns:1.15fr 1fr 1fr 1.15fr;column-gap:15px}}
+@media(min-width:641px) and (max-width:1119px){#inputs.four-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:886px) and (max-height:810px){.top{min-height:62px;padding-block:10px}#reader{padding-top:14px}.titlebar{margin-bottom:8px}article{padding-block:9px 13px}#tabs{padding-bottom:8px}.rowTitle{margin:10px 0}.stack>.node{padding-block:8px}.track>div{padding-block:7px}#inputs{margin-top:8px;padding-top:10px}.down{height:20px}.half>.stageview{width:min(100%,415px);justify-self:center}#finding{margin-top:10px}.sideTitle{margin-bottom:8px}#chapters button{padding-block:10px}}
+@container(max-width:600px){.twocol:has(.stageview){grid-template-columns:1fr;gap:10px}.twocol:has(.stageview) .stageview{max-width:410px;margin:auto}.twocol:has(.stageview) .labnote{text-align:center}}
+@media(max-width:1119px),(max-height:800px){#panel.demo{display:flex;flex-direction:column}#panel.demo .rowTitle{order:-2;margin-bottom:11px}#panel.demo #inputs{order:-1;margin-top:0;padding-top:0;padding-bottom:14px;margin-bottom:14px;border-top:0;border-bottom:1px solid var(--line)}}
+@media(max-width:640px){#inputs.four-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}#inputs.four-options label:first-child{grid-column:1/-1}#inputs.four-options .transport{grid-column:1/-1}#inputs.four-options select{padding-inline:6px;font-size:14px}#panel.demo #inputs{margin-bottom:9px;padding-bottom:10px}#panel.demo .stageview{margin-bottom:0}}
+
+</style>
+</head>
+<body>
+<div id="book">
+ <header class="top">
+  <div class="brand"><svg aria-hidden="true" width="34" height="36" viewBox="0 0 36 38" fill="none" stroke-linejoin="round" stroke-width="1.65"><path d="M18 2 34 10 18 18 2 10Z" stroke="var(--lime)" fill="var(--wash)"/><path d="m2 15 16 8 16-8M2 20l16 8 16-8M2 25l16 9 16-9M18 18v16" stroke="var(--lime)"/><circle cx="18" cy="10" r="2.9" stroke="var(--lime)"/></svg><h1>Isaac Sim <span>6.1</span></h1><div class="subbrand">机器人仿真交互手册</div></div>
+  <div class="actions"><label class="jump"><span>跳转到</span><select id="jump" aria-label="全部 36 个视图"></select></label>
+   <button id="atlasBtn" class="secondary" aria-expanded="false" aria-controls="overview"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M2 8h16M8 8v9M12 11h3M12 14h3"/></svg><span>全景图</span></button>
+   <button id="theme" class="icon" aria-label="切换明暗主题"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.45"><circle cx="10" cy="10" r="7.7"/><path d="M10 2.3v15.4a7.7 7.7 0 1 0 0-15.4" fill="currentColor"/></svg></button>
+  </div>
+ </header>
+ <div id="reader">
+  <aside><div class="sideTitle"><span>章节目录</span><small>36 个视图</small></div><nav aria-label="章节" id="chapters"></nav><div class="version"><b>版本依据</b><span>Isaac Sim 6.1.0 GA</span><span>Kit SDK 110.3.0</span></div></aside>
+  <main>
+   <div class="titlebar"><h2 id="chapter"></h2><select id="compact" aria-label="切换章节"></select>
+     <div class="pager"><span id="pageCount"></span>
+      <button class="icon" id="prev" aria-label="上一个视图"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+      <button class="icon" id="next" aria-label="下一个视图"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+     </div>
+   </div>
+   <article>
+     <div role="tablist" id="tabs" aria-label="本章视图"></div>
+     <section role="tabpanel" id="panel">
+       <div class="rowTitle"><h3 id="question"></h3><span id="tag"></span></div>
+       <div id="diagram"></div>
+       <div id="inputs"></div>
+       <div id="finding" role="status" aria-live="polite"></div>
+     </section>
+   </article>
+   <details id="practice"><summary><span>在 Isaac Sim 里验证</span><span class="summaryHint">步骤与官方文档</span></summary><div id="notes"></div></details>
+   <footer>教学示意与简化计算，未运行仿真引擎。图解可离线使用，打开 NVIDIA 文档需联网。</footer>
+  </main>
+ </div>
+ <section id="overview" hidden><div class="intro"><h2>从机器人资产到控制闭环</h2><span>选择模块，进入对应的交互视图</span></div><div id="bigmap"></div><div id="catalog"></div></section>
+ <noscript>请在启用 JavaScript 的现代浏览器中打开此文件。</noscript>
+</div>
+<script>
+'use strict';
+const $=k=>document.getElementById(k), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const docs={"2": ["参考架构", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/introduction/reference_architecture.html"], "3": ["6.1 发布说明", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/overview/release_notes.html"], "6": ["版本迁移", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/migration_guides/isaac_sim_6_1/index.html"], "7": ["策略 API 迁移", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/migration_guides/isaac_sim_6_1/robot_policy_examples.html"], "39": ["系统要求", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/installation/requirements.html"], "92": ["OpenUSD 基础", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/omniverse_usd/open_usd.html"], "101": ["Core API", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/python_scripting/core_api_overview.html"], "128": ["URDF 导入器", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/importer_exporter/ext_isaacsim_asset_importer_urdf.html"], "144": ["移动机器人装配", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/robot_setup_tutorials/rig_mobile_robot.html"], "157": ["关节驱动", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/openusd_tuning_tutorials/tutorial_04_joint_drive_tuning.html"], "161": ["Gain Tuner", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/robot_setup_tutorials/joint_tuning.html"], "170": ["系统辨识", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/robot_setup/ext_isaacsim_robot_setup_sysid.html"], "184": ["资产结构", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/robot_setup/asset_structure.html"], "187": ["关节控制接口", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/robot_simulation/articulation_controller.html"], "198": ["移动控制器", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/controllers/index.html"], "199": ["差速驱动教程", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/controllers/tutorial_differential_drive.html"], "232": ["物理仿真基础", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/physics/simulation_fundamentals.html"], "234": ["Newton 后端", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/physics/newton_physics.html"], "235": ["水弹性接触", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/physics/hydroelastic_contact.html"], "242": ["相机与输出", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/sensors/isaacsim_sensors_camera.html"], "247": ["RTX LiDAR", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/sensors/isaacsim_sensors_rtx_lidar.html"], "252": ["多速率渲染", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/sensors/isaacsim_sensors_multitick_rendering.html"], "256": ["接触传感器", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/sensors/isaacsim_sensors_physics_contact.html"], "258": ["IMU", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/sensors/isaacsim_sensors_physics_imu.html"], "269": ["开发方式", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/introduction/workflows.html"], "279": ["独立 Python", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/python_scripting/manual_standalone_python.html"], "282": ["机器人脚本示例", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/python_scripting/robots_simulation.html"], "324": ["Isaac Lab", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/isaac_lab_tutorials/index.html"], "325": ["策略部署", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/isaac_lab_tutorials/tutorial_policy_deployment.html"], "326": ["策略示例", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/robot_simulation/ext_isaacsim_robot_policy_example.html"], "328": ["ROS 2 支持", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/ros2_tutorials/index.html"], "330": ["ROS 2 架构", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/ros2_tutorials/overview/ros2_reference_architecture.html"], "333": ["Twist 驱动车辆", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/ros2_tutorials/tutorial_series/tutorial_ros2_drive_turtlebot.html"], "334": ["ROS 2 时钟", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/ros2_tutorials/tutorial_series/tutorial_ros2_clock.html"], "335": ["实时率", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/ros2_tutorials/tutorial_series/tutorial_ros2_rtf.html"], "336": ["ROS 2 相机", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/ros2_tutorials/tutorial_series/tutorial_ros2_camera.html"], "338": ["TF 与里程计", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/ros2_tutorials/tutorial_series/tutorial_ros2_tf.html"], "339": ["话题发布频率", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/ros2_tutorials/tutorial_series/tutorial_ros2_publish_rate.html"], "349": ["Nav2 导航", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/ros2_tutorials/robot_control/tutorial_ros2_navigation.html"], "353": ["ROS 2 Control", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/ros2_tutorials/robot_control/tutorial_ros2_control.html"], "358": ["ROS 2 QoS", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/ros2_tutorials/bridge_configuration/tutorial_ros2_qos.html"], "374": ["合成数据概览", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/replicator_tutorials/tutorial_replicator_overview.html"], "376": ["采集脚本", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/replicator_tutorials/tutorial_replicator_getting_started.html"], "429": ["单位与坐标约定", "https://docs.isaacsim.omniverse.nvidia.com/6.1.0/reference_material/reference_conventions.html"]};
+const chapters=[['仿真架构与启动','Kit · Fabric · SimulationApp'],['OpenUSD 与机器人','Stage · Prim · Articulation'],['物理与运动控制','PhysX · Newton · Drive'],['传感器与渲染','RTX · LiDAR · IMU'],['ROS 2 与导航','Bridge · DDS · Nav2'],['合成数据与学习','Replicator · Isaac Lab']];
+const pages=[],page=(tab,title,tag,controls,paint,steps,refs,extra='',links=[])=>pages.push({tab,title,tag,controls,paint,steps,refs,extra,links});
+const pick=(name,items,v=0)=>({name,items:items.split('|'),v}),range=(name,min,max,step,v,unit='')=>({name,min,max,step,v,unit}),play=(ix,stop,rate=1)=>({play:true,ix,stop,rate,v:0});
+const A='var(--lime)',B='var(--blue)',T='var(--teal)',P='var(--violet)',O='var(--amber)',R='var(--rose)',I='var(--ink)',M='var(--muted)',D='var(--dim)',L='var(--line)',W='var(--wire)',BG='var(--bg)',C='var(--panel)',E='var(--elev)',LT='var(--lite)';
+const {cos,sin,atan2,sqrt,abs,min,max,round,PI,hypot,tan,exp}=Math,rad=x=>x*PI/180,deg=x=>x*180/PI,N=(x,d=2)=>(abs(x)<.5*10**-d?0:x).toFixed(d),clamp=(x,a,b)=>min(b,max(a,x)),pad=n=>String(n).padStart(2,'0');
+const mx=(c,p=20,back=C)=>`color-mix(in srgb,${c} ${p}%,${back})`,res=(draw,msg,color=A)=>({draw,msg,color});
+const svg=(w,h,s,name='示意图')=>`<svg role="img" aria-label="${esc(name)}" class="draw" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">${s}</svg>`,gr=(s,tr)=>`<g transform="${tr}">${s}</g>`,move=(s,x,y,a=0,k=1)=>gr(s,`translate(${x} ${y}) rotate(${a}) scale(${k})`);
+const rect=(x,y,w,h,f=E,r=5,c='none',sw=1)=>`<rect x="${x}" y="${y}" width="${max(0,w)}" height="${max(0,h)}" rx="${r}" fill="${f}" stroke="${c}" stroke-width="${sw}"/>`,circ=(x,y,r,f,c='none',sw=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="${sw}"/>`,ell=(x,y,rx,ry,f,c='none',sw=1)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${c}" stroke-width="${sw}"/>`;
+const path=(d,c=W,sw=1,f='none',dash='')=>`<path d="${d}" stroke="${c}" stroke-width="${sw}" fill="${f}" stroke-dasharray="${dash||'none'}"/>`,line=(x,y,X,Y,c=W,sw=1,dash='')=>path(`M${x} ${y}L${X} ${Y}`,c,sw,'none',dash),poly=(a,f,s='none',sw=1)=>path('M'+a.map(p=>p.join(' ')).join('L')+'Z',s,sw,f);
+const txt=(x,y,t,c=I,size=13,align='middle',bold=450,mono=false)=>`<text x="${x}" y="${y+size*.34}" font-size="${size}" fill="${c}" font-weight="${bold}" text-anchor="${align}"${mono?' class="tech"':''}>${esc(t)}</text>`;
+const arr=(x,y,X,Y,c=W,sw=1.5,dash='',h=6)=>{const a=atan2(Y-y,X-x);return line(x,y,X,Y,c,sw,dash)+[-.55,.55].map(k=>line(X,Y,X-h*cos(a+k),Y-h*sin(a+k),c,sw)).join('')};
+const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const grid=(w,h,p=22,origin=0)=>many(Math.ceil(w/p),i=>line(i*p+origin,0,i*p+origin,h,L,.55))+many(Math.ceil(h/p),i=>line(0,i*p+origin,w,i*p+origin,L,.55));
+const tag=(x,y,t,c=T,wide=0)=>{const b=wide||[...t].reduce((a,u)=>a+(u.charCodeAt(0)>127?12:7.2),17);return rect(x-b/2,y-11,b,22,mx(c,12,BG),6,mx(c,40,BG))+txt(x,y,t,c,12)};
+const half=(a,b)=>`<div class="half">${a}${b}</div>`,pair=(a,b)=>`<div class="twocol">${a}${b}</div>`,stage=s=>`<div class="stageview">${s}</div>`,strip=s=>`<div class="strip">${esc(s)}</div>`,note=s=>`<p class="labnote">${esc(s)}</p>`,code=s=>`<pre class="code">${esc(s)}</pre>`;
+const facts=rows=>`<div class="facts">${rows.map(([k,v,c=M])=>`<div style="--tone:${c}"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>`;
+const node=([title,body,sub,c=B])=>`<div class="node" style="--tone:${c}"><strong>${esc(title)}</strong>${body?`<span>${esc(body)}</span>`:''}${sub?`<small>${esc(sub)}</small>`:''}</div>`;
+const arrow=`<svg class="connection" aria-hidden="true" viewBox="0 0 26 16">${arr(2,8,24,8,'currentColor')}</svg>`,down=`<svg class="down" aria-hidden="true" viewBox="0 0 14 22">${arr(7,3,7,19,'currentColor')}</svg>`;
+const stack=rows=>`<div class="stack">${rows.map(node).join(down)}</div>`,flow=rows=>`<div class="flow">${rows.map(node).join(arrow)}</div>`,branch=t=>`<div class="branch">${down}${esc(t)}</div>`;
+const track=rows=>`<div class="track${rows.length===4?' four':''}">${rows.map(([key,v,c=B])=>`<div style="--tone:${c}"><b>${esc(key)}</b><span>${esc(v)}</span></div>`).join('')}</div>`;
+const checks=rows=>`<div class="gridlist">${rows.map(([a,b,ok],j)=>`<div style="--tone:${ok==null?B:ok?T:R}"><span>${ok==null?j+1:ok?'✓':'×'}</span><div><b>${esc(a)}</b><small>${esc(b)}</small></div></div>`).join('')}</div>`;
+const key=items=>`<div class="chipline">${items.map(([t,c])=>`<span><i style="--tone:${c}"></i>${esc(t)}</span>`).join('')}</div>`;
+const rover=(k=A)=>{
+ let s='';for(let y of [-20,12])s+=rect(-14,y,27,8,mx(W,36,BG),2,W)+many(5,i=>line(i*5-11,y+.6,i*5-11,y+7.4,BG,1));
+ return s+rect(-23,-14,46,28,mx(k,22,BG),8,k,1.2)+rect(-18,-10,12,20,BG,3)+many(3,i=>line(-15,-6+i*6,-9,-6+i*6,W,1))+circ(5,0,8,BG,k)+circ(5,0,4,k)+rect(20,-5,5,10,k,1)+line(26,0,33,0,k)+poly([[38,0],[32,-3],[32,3]],k);
+};
+const chart=(series,xmax,ymin,ymax,unit,axis='时间 / s',h=228)=>{
+ const w=dw, x0=46,x1=w-15,y0=h-31,y1=25,X=x=>x0+(x/xmax)*(x1-x0),Y=y=>y0-(y-ymin)/(ymax-ymin)*(y0-y1);
+ let s=txt(4,9,unit,M,12,'start');s+=many(5,i=>{let y=ymin+i/4*(ymax-ymin);return line(x0,Y(y),x1,Y(y),L)+txt(x0-7,Y(y),Number(N(y,2)),M,11,'end')});
+ s+=many(5,i=>{let x=xmax*i/4;return line(X(x),y1,X(x),y0,L,.8)+txt(X(x),y0+13,Number(N(x,2)),M,11)});
+ s+=txt(x1,9,axis,M,12,'end');for(const [a,c,name,dash] of series){s+=path('M'+a.map(([x,y])=>N(X(x))+' '+N(Y(clamp(y,ymin,ymax)))).join('L'),c,2,'none',dash||'');}
+ return svg(w,h,s,unit+' 随时间的变化')+key(series.map(v=>[v[2],v[1]]));
+};
+const trace=(n,xmax,f)=>Array.from({length:n+1},(_,i)=>[i*xmax/n,f(i*xmax/n,i)]);
+let dw=800;
+
+function warehouse(d,x,v,stopped){
+ const scale=85,px=54+x*scale,wall=54+d*scale,y=158,nose=px+.3*scale;
+ const shelf=(x,y,w,h)=>{let s=rect(x,y,w,h,mx(B,10,BG),4,mx(B,45,BG));const n=Math.floor(w/43);for(let j=0;j<n;j++){
+  const u=(w-10)/n,X=x+6+j*u;let k=j%3===1?B:O;
+  s+=rect(X,y+5,u-3,h-10,mx(k,j%3===2?13:24,BG),2,mx(k,60,BG),.8)+line(X+u/2-2,y+7,X+u/2-2,y+h-7,mx(k,40,BG),3)+rect(X+4,y+9,8,6,mx(k,76,BG),1);}
+  return s+[0,h-3].map(q=>rect(x-3,y+q,w+6,3,W,1)).join('')};
+ let s=grid(436,310,21)+txt(16,17,'仓储通道  /  俯视',M,12,'start')+txt(418,17,'下方刻度间距 1 m',M,12,'end');
+ s+=shelf(25,39,128,42)+shelf(170,39,140,42)+shelf(24,236,184,42)+shelf(230,236,180,42);
+ for(const a of [93,222])s+=line(15,a,416,a,mx(O,60,BG),1.3,'10 6');
+ s+=line(20,y,wall-2,y,W,1.2,'4 4')+rect(wall,105,52,107,mx(O,12,BG),5,O);
+ for(let j=0;j<2;j++){let yy=112+48*j;s+=rect(wall+6,yy,40,43,mx(O,28,BG),3,O)+rect(wall+22,yy,8,43,mx(O,48,BG),0)+rect(wall+10,yy+8,8,9,O,1);}
+ s+=line(wall-51,98,wall-51,219,mx(R,78),1.5,'5 4');
+ for(let i=-10;i<=10;i++){const a=i*.059,u=cos(a),q=sin(a),ray=min(...[[wall,105,52,107],[25,39,128,42],[170,39,140,42],[24,236,184,42],[230,236,180,42]].map(box=>rayDistance(nose,y,u,q,box))),l=min(ray,(425-nose)/u,109/max(.001,abs(q))),xx=nose+l*u,yy=y+l*q;s+=line(nose,y,xx,yy,mx(T,31,BG),.9)+(l===ray?circ(xx,yy,1.65,T):'');}
+ s+=line(54,y,px,y,A,2.4)+circleStart(54,y)+move(rover(stopped?O:A),px,y,0,1.04)+line(nose,118,wall,118,T,1.2)+line(nose,114,nose,122,T)+line(wall,114,wall,122,T);
+ s+=tag((nose+wall)*.5,106,N(d-x-.3)+' m',stopped?O:T)+tag(px,199,stopped?'已停车':`${N(v,1)} m/s`,stopped?O:A);
+ for(let j=0;j<5;j++)s+=line(54+scale*j,287,54+scale*j,292,W)+txt(54+scale*j,301,j+' m',M,11);
+ return stage(svg(436,313,s,'差速机器人沿货架间的通道前进，测量前方距离，在安全线前停车'));
+}
+function circleStart(x,y){return circ(x,y,3,BG,A,1.5)}
+page('闭环演示','小车如何在货架前停下？','俯视示意 · 理想运动学',[
+ range('仿真时刻',0,7,.05,1,'s'),pick('货架位置','近端 · 2.4 m|远端 · 3.6 m',1),pick('巡航速度','0.4 m/s|0.8 m/s|1.2 m/s',1),play(0,7)],(t,mode,sp)=>{
+ const d=[2.4,3.6][mode],v=[.4,.8,1.2][sp],brake=(d-.3-.6)/v,x=min(v*t,d-.9),dist=d-.3-x,stop=t>=brake-.00001,speed=stop?0:v;
+ const right=stack([['01　感知 · RTX LiDAR','读取车头到货架的距离',`range = ${N(dist)} m`,T],['02　决策 · 控制逻辑',stop?'距离已到停车阈值，目标速度归零':'距离大于 0.60 m，维持巡航',`v = ${N(speed,1)} m/s`,stop?O:B],['03　执行 · 关节驱动','等速驱动两轮，更新底盘位姿',`ωL = ωR = ${N(speed/.1,1)} rad/s`,A]]);
+ return res(half(warehouse(d,x,v,stop),right)+track([[N(x)+' m','底盘中心位移',A],[N(brake,3)+' s','到达停车阈值',O],['0.30 m','测距点相对车心前移',T]]),`仿真器更新运动和传感器，停车逻辑由控制器实现。此处按连续测距、瞬时制动计算。${stop?'控制目标已为零，前方还剩 0.60 m。':'改变巡航速度会改变停车时刻，但不改变理想停车位置。'}`,stop?O:A);
+},['在有地面碰撞体的场景里加入差速车和一个静态障碍，明确轮轴中点与传感器安装点的偏移。','用速度目标驱动轮关节。控制器从新扫描中取前向扇区的最近有效距离，单独记录测量时间、命令时间和实际速度。','把理想制动改成带延迟和减速限制的模型，对比实测停车余量。图中 0.60 m 只是演示阈值，不能作为实车安全值。'],[2,199,247,333],'',[16,22,25]);
+page('系统分层','谁保存场景，谁推进物理，谁生成图像？','Kit 110.3.0 · 运行时职责',[pick('追踪一条路径','写入车轮目标|获取相机图像|读取接触力')],i=>{
+ const ends=[['关节驱动','写入速度目标','set_dof_velocity_targets',A],['相机读取','从渲染结果提取 RGB','CameraSensor.get_data()',T],['接触报告','筛选接触区域与合力','ContactSensor',O]][i];
+ return res(node(['Omniverse Kit','装载扩展，管理应用更新、界面与生命周期','SimulationApp  /  Extension  /  OmniGraph',B])+branch('创建或打开场景')+pair(node(['OpenUSD Stage','组合场景描述、资产与物理属性','Prim · Schema · Layer',P]),node(['Fabric','为运行时提供高频状态，并向渲染器传递更新','Transform · /ExternalSimulationTime',T]))+branch(['控制命令进入物理后端','物理更新位姿，渲染器读取场景','物理后端产生接触数据'][i])+flow(i===0?[['Articulation','按自由度映射命令','DOF targets',P],ends,['物理后端','求解实际轮速和位姿','PhysX / Newton',B]]:[['物理后端','更新刚体与关节状态','PhysX / Newton',B],i===1?['Hydra / RTX','按传感器节拍渲染','Render Product',T]:['物理张量接口','读出当前接触数据','IRigidContactView',O],ends]),['控制目标经 Articulation 交给物理后端。目标速度、求解后的实际速度和屏幕上的运动是三个不同量。','USD 保存相机与场景的定义。仅创建相机 Prim 不会产生可供程序读取的像素，还要建立渲染产品和数据通道。','接触传感器读取物理张量，不依赖 RGB 图像。关闭视口不等于停止物理仿真。'][i]);
+},['在 Stage 中选中机器人，查看它的 USD 属性；切换播放状态，区分资产的配置与运行中实时变化的状态。','在 Window → Extensions 检查当前应用加载的扩展。脚本、界面和 OmniGraph 都可以调用这些扩展。','读取高频状态时使用相应的运行时接口。不要假定每次物理步都会把全部数据保存回磁盘上的 USD 文件。'],[2,101,234,252],'',[7,13,19]);
+page('开发入口','建场景、写扩展、跑批量实验，各用哪种入口？','三种工作方式',[pick('当前任务','交互式搭建场景|开发常驻工具|批量运行脚本',2)],i=>{
+ const configs=[['GUI','在已有应用里编辑场景','Stage / Property','Play','观察交互和运动','Action Graph','保存资产','把修改写到所选图层','File → Save'],['Kit Extension','注册扩展与界面','on_startup','订阅更新','在回调中处理事件','update / physics step','释放资源','取消订阅并移除界面','on_shutdown'],['Standalone Python','创建 Kit 应用','SimulationApp','驱动更新','由脚本控制主循环','app.update()','关闭进程','清理渲染和仿真资源','app.close()']][i];
+ return res(flow([0,1,2].map((j)=>[...configs.slice(j*3,j*3+3),[B,T,A][j]]))+strip(['Script Editor · 已有应用','扩展生命周期 · 结构示意','Linux 工作站 · 单次应用更新'][i])+code([`import omni.usd\nstage = omni.usd.get_context().get_stage()\nprint(stage.GetRootLayer().identifier)`,`import omni.ext\n\nclass RoverPanel(omni.ext.IExt):\n    def on_startup(self, ext_id):\n        self._subscription = None\n\n    def on_shutdown(self):\n        self._subscription = None`,`from isaacsim import SimulationApp\napp = SimulationApp({"headless": True})\ntry:\n    import omni.usd\n    app.update()\nfinally:\n    app.close()`][i])+note(['入口：Window → Script Editor。先打开一个场景。','这里只展示入口类。注册扩展还需要 extension.toml 和模块配置。','将示例保存为 app_demo.py，在 Isaac Sim 安装目录运行 ./python.sh app_demo.py。'][i]),['GUI 中已经存在 Kit 应用，直接获取当前 Stage。不需要再启动一个 SimulationApp。','扩展跟随 Kit 运行。耗时操作不要占满主线程，卸载时释放订阅。','先创建 SimulationApp，再导入依赖 Kit 的模块。一次 app.update() 是一次应用更新，不保证恰好运行一次物理步。'][i]);
+},['先确认运行的是安装包自带的 Python 环境，或与目标版本匹配的独立环境。Windows 工作站启动器为 python.bat。','只在独立程序中创建并关闭 SimulationApp。脚本编辑器示例和独立程序的初始化不要混用。','无窗口运行仍可能需要为相机创建渲染产品。要测纯物理吞吐量，请先确认哪些传感器仍在渲染。'],[269,279,101],'',[4,35]);
+page('三套时钟','一次应用更新内，物理到底走了几步？','固定时间线 · 6 次有效更新',[pick('每秒物理步数','30 Hz|60 Hz|100 Hz|120 Hz',3),pick('实际接受的更新频率','30 次 / 现实秒|60 次 / 现实秒',1)],(j,r)=>{
+ const rate=[30,60,100,120][j],hz=r?60:30,counts=Array.from({length:6},(_,i)=>Math.floor((i+1)*rate/60)-Math.floor(i*rate/60)),end=counts.reduce((x,y)=>x+y,0),w=dw,b=w/6;
+ let s='';const data=[['时间线累计 / ms · 每次推进 1/60 s',B],['物理 · 本次执行的子步数',A],['渲染器读取的物理时刻 · ms',T]];
+ data.forEach(([label,c],k)=>{let y=k*83;s+=txt(0,y+11,label,M,12,'start');let total=0;counts.forEach((n,i)=>{let x=b*i;total+=n;let val=k===0?N((i+1)*1000/60,1):k===1?n+' 步':N(1000*total/rate,1);s+=rect(x+1,y+30,b-3,43,mx(c,k&&!n?4:12),5)+txt(x+b/2,y+50,val,k&&!n?D:c,b<65?11:13,'middle',550,true);if(k===1&&n)for(let t=0;t<n;t++)s+=rect(x+5+(b-11)*t/n,y+65,(b-11)/n-2,3,c,1);});});
+ return res(svg(w,248,s,'时间线、物理步数和渲染读取时刻')+track([[end+' 步','物理步总数',A],[N(6000/hz,0)+' ms','现实经过时间',B],[N(hz/60,2),'实时率 RTF',T]]),`每次有效更新推进 16.67 ms，渲染器只读取最后一次物理步写入的时间。${rate===30?'没有新物理步的帧，传感器时钟也不前进。':rate===100?'每帧步数在 1 和 2 之间变化。':'物理步和时间线在这些帧末对齐。'}${r?'':'墙钟每秒只接受 30 次更新，仿真以半速运行。'}`);
+},['示例固定 timeCodesPerSecond = 60，从时刻 0 开始，忽略掉帧、最大子步限制和额外同步。时间线行的数值单位为 ms。','在 Physics Scene 的 Simulation Steps per Second 改变物理步频。记录每个更新结束时的步数和物理时间。','区分 omni.timeline 与 SimulationManager.get_simulation_time()。多速率渲染使用 Fabric 的 /ExternalSimulationTime，按推进后的物理时间判断是否采样。'],[252,232,335],'',[24,27]);
+page('6.1 变化','从旧项目迁移到 6.1，优先核对哪些改动？','6.1.0 GA · 版本对照',[pick('迁移对象','机器人资产|物理后端|策略部署|ROS 2 集成|相机与雷达|编译接口')],i=>{
+ const [before,after,action,tip]=[
+ ['Isaac/Robots/','Isaac/Robots_Multiphysics/','核对 USD 引用、资产根目录和实际 Prim 路径','官方示例已转向多物理后端资产。先在资产浏览器里找到目标文件，再修复引用，不要全局替换所有自定义路径。'],
+ ['默认 PhysX','可选 Newton 1.5.0','显式选后端，核对求解器与资产配置','6.1 新增 VBD、XPBD 等求解器支持和水弹性接触。Newton 集成仍属实验功能，没有取代默认的 PhysX。'],
+ ['PolicyController','RobotPolicyRunner + PolicySpec','检查导出的模型、环境配置和 I/O 描述','扩展 isaacsim.robot.policy.examples 为 7.0.0。旧路径可能仍可 import，但构造已移除的旧类会报错。'],
+ ['桥接话题传递指令','可选 isaacsim.ros2.control','确认控制器由外部节点还是进程内管理器运行','6.1 增加进程内 Controller Manager，并将兼容的 TF 发布合并。原来基于 ROS 2 Bridge 的方案仍可使用。'],
+ ['传统 Camera 接口','RtxCamera + CameraSensor','把传感器定义与运行时数据获取拆开','旧相机接口从 6.0 起已弃用。6.1 新增传感器处理图 SPG 的创作 API，并改进多种传感器和时序问题。'],
+ ['扩展的 C++ .h 头文件','对应的 .hpp 头文件','更新受影响的 include 并重新构建','这是 Isaac Sim 仓库中的头文件改名。不要把第三方库或系统头文件也一并改掉。']][i];
+ return res(flow([['原项目',before,'',O],['6.1 对照',after,'',A]])+strip('迁移后的验收顺序')+checks([['启动应用','Kit SDK 110.3.0 · 检查依赖和扩展加载',null],['复查当前模块',action,null],['做一次最小回归','记录初始位姿、第一帧观测与第一条命令',null]]),tip);
+},['先看 Release Notes 的 Breaking changes and deprecations，再核对项目使用的具体扩展。产品版本与扩展版本独立编号。','保存原场景的副本，先验证一个机器人和一个传感器，再迁移整套环境。','比较相同输入下的轨迹和观测，重点检查关节顺序、单位、更新频率与接口名。'],[3,6,7,242],'',[13,29,34]);
+page('运行条件','看手册和运行仿真，各需要什么环境？','官方 6.1.0 工作站基线',[pick('运行环境','Ubuntu x86_64|Windows 11 x86_64|macOS|DGX Spark'),pick('使用方式','本地安装包|容器|只读这份手册')],(os,use)=>{
+ const read=use===2,bad=os===2||os===1&&use===1;
+ const en=['Ubuntu 22.04 / 24.04','Windows 11','macOS','NVIDIA DGX OS 7'][os];
+ return res(flow([['操作系统',en,os<2?'x86_64':os===3?'aarch64':'Mac',B],['目标',['工作站运行','容器运行','离线读图'][use],'',P],['文档支持范围',read?'浏览器即可':bad?'改用受支持主机':'继续检查硬件','',bad&&!read?O:A]])+strip('运行 Isaac Sim 本体')+facts(os===3?[[ '平台限制','官方 aarch64 构建限定 DGX Spark；不可等同于任意 ARM 设备。',O],['系统','NVIDIA DGX OS 7；具体功能限制按版本文档复核。']]:[['x86 最低档参考','4 核 CPU、32 GB 内存、50 GB SSD',B],['GPU 参考','GeForce RTX 4080、16 GB 显存；需有 RT Core。',T],['容器','官方容器仅支持 Linux；在线资产和部分扩展需要网络。',P]]),read?'这份离线手册只使用浏览器计算，不需要安装 Isaac Sim，也不需要 NVIDIA GPU。':bad?os===2?'macOS 不在官方原生支持列表里。可在受支持的 Linux 或 Windows 主机运行仿真，在 Mac 上通过客户端远程查看。':'Windows 11 可使用工作站安装包。官方容器支持范围是 Linux。':'达到最低参考配置不保证复杂场景实时运行。请使用 Compatibility Checker 核对机器与驱动，尤其要给多相机和训练预留显存。',bad&&!read?O:A);
+},['先运行 Isaac Sim Compatibility Checker。核对显卡、显存、驱动、内存和磁盘，不要只比较显存大小。','使用本地安装包时用空场景验证启动、渲染和资源访问，再加载机器人。无 RT Core 的 A100、H100 不受官方支持。','区分本手册离线可用与仿真环境的资源依赖。使用在线资产需要联网，离线仿真需另行准备本地资产。'],[39,279],'',[3,35]);
+
+function tree(rows,w=358){let last=[];let s='';rows.forEach(([n,name,type,k],i)=>{let x=16+n*22,y=21+i*37;if(k)s+=rect(4,y-16,w-8,32,mx(k,10,BG),6);if(n)s+=path(`M${x-22} ${last[n-1]+5}V${y}H${x-6}`,W,1.1);s+=rect(x-4,y-4,8,8,k||E,2,k||W)+txt(x+13,y,name,k||I,13,'start',500,true)+txt(w-14,y,type,k||D,12,'end');last[n]=y;});return stage(svg(w,rows.length*37+7,s,'场景层级与当前选中的对象'));}
+page('舞台树','选中小车的某一部分，实际改的是哪个 Prim？','示例场景 · 路径区分大小写',[pick('当前选择','机器人根节点|底盘|左轮|前置相机|物理场景',3)],i=>{
+ const paths=['Rover','Rover/base_link','Rover/left_wheel','Rover/base_link/front_cam','PhysicsScene'];
+ const rows=[[0,'World','Xform'],[1,'PhysicsScene','Physics',i===4&&P],[1,'Ground','Plane'],[1,'Rover','Xform',i===0&&A],[2,'base_link','Rigid',i===1&&A],[3,'front_cam','Camera',i===3&&B],[2,'left_wheel','Rigid',i===2&&O],[2,'right_wheel','Rigid']];
+ const k=[A,A,O,B,P][i];
+ let s=grid(358,302,24);s+=move(rover(i<2?k:M),164,138,0,3.25)+rect(230,127,19,22,mx(B,30,BG),3,B);
+ if(i===3)s+=path('M250 128L333 82V194L250 148Z',B,1.1,mx(B,12,BG));
+ const zones=[[76,63,184,151],[87,93,141,90],[115,71,94,32],[226,121,27,34],[18,17,322,231]];
+ s+=rect(...zones[i],'none',7,k,2.3)+txt(179,273,['Rover','base_link','left_wheel','front_cam','PhysicsScene'][i],k,16,'middle',550,true);
+ return res(half(tree(rows),stage(svg(358,303,s,'所选 Prim 在机器人上的位置')))+code('/World/'+paths[i])+facts([['重点属性',['根位姿、引用和可选变体','刚体、质量、惯量','轮子刚体和碰撞形状','焦距、光圈、裁剪面','重力、物理步频'][i],k]]),['根 Xform 管理整车在场景中的摆放。它不一定就是物理刚体或驱动控制点。','相机是底盘的子 Prim，继承底盘变换。左右轮作为其他刚体，由物理关节连接。','轮子的视觉模型和碰撞体可以有不同形状。轮速目标应发送给关联关节。','修改相机在底盘下的局部位姿，会改变传感器外参，不会改变整车的根位姿。','PhysicsScene 是场景中控制物理配置的 Prim，不对应一块可见车身。'][i],k);
+},['在 Stage 中展开根节点，记录要操作的完整 Prim 路径。图中 Rover 是教学命名，并非所有导入资产的固定路径。','使用 Property 查看 xformOp、质量和传感器属性。用下列片段遍历当前已打开的 Stage。'],[92,101,144],`import omni.usd\nstage = omni.usd.get_context().get_stage()\nfor prim in stage.Traverse():\n    print(prim.GetPath(), prim.GetTypeName())`,[8,9]);
+page('图层与引用','想改一辆车的颜色，为什么不必复制整份资产？','简化组合 · 同一属性的局部覆盖',[pick('场景中的局部意见','没有覆盖|只改 A 的颜色|只改 B 的颜色|清除 A 的覆盖'),pick('源资产颜色','青绿|蓝色',0)],(op,s)=>{
+ const source=s?B:T,cols=[op===1?O:source,op===2?P:source];let scene=grid(400,274);
+ scene+=rect(103,14,194,60,mx(source,9,BG),9,source)+txt(200,34,'rover.usda',source,15,'middle',550,true)+txt(200,57,'共享的资产定义',M,13);
+ [102,298].forEach((x,j)=>{const changed=cols[j]!==source;scene+=path(`M200 76V93H${x}V112`,W,1.5)+arr(x,108,x,123,W)+txt(x,143,changed?'本地覆盖':'沿用源值',cols[j],14)+move(rover(cols[j]),x,194,0,1.7)+txt(x,248,'/World/'+(j?'B':'A'),I,14,'middle',500,true)});
+ return res(half(stage(svg(400,274,scene,'A 和 B 两个引用的颜色对比')),stack([['场景层 · 强','两个独立的引用路径',op===1?'A.paint = orange':op===2?'B.paint = violet':'无局部颜色意见',O],['资产层 · 弱','定义几何和默认颜色',s?'paint = blue':'paint = teal',source],['组合结果','每个路径解析自己的最终值','Stage',A]]))+facts([['Reference','引入外部资产的场景描述，不必复制几何。',B],['Edit Target','决定这次修改写入哪一个可编辑图层。',P]]),op===3?'清除覆盖会重新显露较弱的值。清除意见与写入一个看似相同的颜色不是一回事。':'改变源资产颜色时，只有没有本地覆盖的那辆车会跟随。这里比较同一属性，不展开完整的 USD 组合强度规则。');
+},['将同一份可引用的机器人资产分别挂到 /World/A 和 /World/B。选择场景层作为编辑目标。','修改 A 的一个可编辑属性，检查选定图层新增的意见。清除该意见，再观察源值。','示意中的 paint 是颜色的简写。实际渲染还要检查材质绑定、着色器和实例代理的可编辑性。'],[92,184],'',[7,10]);
+page('坐标变换','车头转向以后，前置相机的世界位置在哪里？','右手系 · 平面偏航示例',[range('底盘偏航角',-180,180,5,60,'°'),range('相机前移',.1,1.2,.05,.6,'m')],(angle,d)=>{
+ const a=rad(angle),x=184,y=147,qx=x+d*91*cos(a),qy=y-d*91*sin(a),X=2+d*cos(a),Y=1+d*sin(a);
+ let s=grid(370,300,23)+arr(30,265,95,265,B)+arr(30,265,30,206,T)+txt(114,265,'+X',B,13)+txt(30,190,'+Y',T,13)+circ(x,y,109,'none',L)+move(rover(B),x,y,-angle,1.35);
+ s+=line(x,y,qx,qy,A,2)+circ(x,y,4,C,B,2)+circ(qx,qy,6,A,BG,2)+line(qx,qy,qx,y,W,1,'3 4')+line(qx,qy,x,qy,W,1,'3 4')+tag(clamp(qx,58,310),qy<y?qy-20:qy+21,'相机中心',A);
+ const qw=N(cos(a/2),3),qz=N(sin(a/2),3);
+ return res(half(stage(svg(370,300,s,'相机随底盘偏航的几何变换')),stack([['底盘在世界中的位姿','基点 (2.00, 1.00) m',`${angle}° = ${N(a,3)} rad`,B],['相机相对底盘','仅沿局部 +X 前移',`(${N(d)}, 0.00) m`,P],['世界坐标下的相机中心',`(${N(X)}, ${N(Y)}) m`,'先旋转偏移，再平移',A]]))+facts([['Core / USD · wxyz',`[${qw}, 0, 0, ${qz}]`,B],['PhysX · xyzw',`[0, 0, ${qz}, ${qw}]`,T]]),'这里只计算相机中心，不包含光轴安装旋转。USD 角属性常用度，Core 角度接口通常用弧度；四元数还要核对分量顺序。');
+},['用一个父 Xform 和子相机构造层级，保持相机的局部平移不变，绕世界 Z 轴转动底盘。','对比 0°、90° 和 180° 的相机位置。90° 时前移量应全部出现在世界 Y 分量。','读取姿态时先查具体 API 的四元数排列。ROS 光学坐标系的额外旋转见“深度与外参”。'],[429,92],'',[21,26]);
+page('URDF 导入','导入后外观正常，为什么轮子仍然带不动车身？','导入检查 · 差速车',[pick('待检查的导入结果','底盘被固定|没有碰撞几何|轮轴方向错误|轮关节增益为零|基本检查通过')],i=>{
+ const items=[['根连接','移动底盘可自由运动','底盘被约束在世界坐标中'],['轮胎几何','碰撞形状接触地面','只有外观，没有有效接触'],['关节轴向','左右轮转向符合滚动方向','目标旋转轴没有对准轮轴'],['速度驱动','刚度为零，阻尼为正','阻尼与刚度均为零，目标速度缺少驱动力']];
+ return res(flow([['URDF','描述机器人结构','link / joint / inertial',B],['导入器','重建几何、质量和约束','File → Import',P],['USD 资产','核对驱动和碰撞','Articulation',A]])+half(tree([[0,'Rover','根',i===0?R:T],[1,'base_link','刚体'],[1,'wheel_L','左轮'],[2,'collision','碰撞',i===1?R:T],[1,'left_joint','转动',i===2?R:T],[2,'drive','驱动',i===3?R:T]]),checks(items.map(([k,pass,fail],j)=>[k,j===i?fail:pass,j!==i]))),['先取消移动底盘的固定基座约束。固定式机械臂通常需要相反的选择。','优先补全 URDF collision。缺少碰撞时可评估从视觉几何生成近似碰撞体。','检查关节局部轴与正负号。分别驱动单轮比同时给两轮发命令更容易定位错误。','检查速度驱动的阻尼、力矩上限与目标值，再观察实际关节速度。','通过结构检查后再调控制增益，最后接入外部命令。'][i],i===4?A:O);
+},['在 File → Import 选择 URDF。检查 package 路径映射、惯量、根连接及碰撞选项，查看 Output Log。','用实际导入后的 Prim 名称绑定控制器。特殊字符可能被替换为下划线。','开启碰撞可视化，先做低速、单轮的方向检查。示意树按职责归类，不规定具体导入层级。'],[128,144,161],'',[11,12,16]);
+page('刚体与碰撞','为什么看得到箱子，却接不住它？','一维自由落体 · 不计反弹和阻力',[pick('箱子上的物理属性','刚体和碰撞体|仅刚体|仅碰撞体|仅视觉网格',1),range('下落时间',0,.65,.01,.55,'s'),play(1,.65,.28)],(i,t)=>{
+ const dyn=i<2,col=i===0||i===2,z0=1.2,ground=.15,z=dyn?max(i===0?ground:-Infinity,z0-4.905*t*t):z0,cy=186-z*115;
+ let s=grid(360,316)+rect(0,186,360,12,mx(T,25,BG),0)+line(0,186,360,186,T,2)+txt(345,207,'地面 Z = 0',T,12,'end')+rect(147,31,35,35,'none',2,W,1);
+ if(dyn)s+=line(164,69,164,max(69,cy-23),W,1,'4 4');s+=rect(147,cy-17.25,35,34.5,mx(O,50,BG),2,col?A:O,2)+rect(160,cy-17,7,34,mx(O,80,BG),0)+tag(240,cy,'z '+N(z)+' m',z<0?R:A);
+ s+=line(60,48,60,186,W,1)+line(52,48,68,48,W)+line(52,186,68,186,W)+txt(60,116,'1.20 m',M,12);
+ return res(half(stage(svg(360,316,s,'箱子中心高度与碰撞地面')),stack([['可视网格','决定看起来像什么','Mesh',O],['刚体动力学',dyn?'受重力影响':'没有动态刚体',dyn?'RigidBodyAPI':'未应用',dyn?B:D],['碰撞几何',col?'参与接触求解':'不与地面发生接触',col?'CollisionAPI':'未应用',col?T:R]])),['箱子边长 0.30 m。底面触地时中心高 0.15 m，示例把接触简化为立即静止。','箱子受重力影响，但没有碰撞体，地面不会托住它。','在没有动态刚体祖先的前提下，单独的碰撞体可作为固定障碍物。','仅添加可见网格，不会自动获得动力学和碰撞行为。'][i],i===1?O:A);
+},['建立带碰撞的地面，将一个 0.30 m 立方体中心放在 1.20 m 处。逐项添加刚体与碰撞 API。','重新开始仿真，观察刚体所在 Prim 的世界高度，不要误读其子网格的局部平移。','高速物体穿过薄平台时，另需检查物理步长和连续碰撞检测。PhysX 下可对场景与目标刚体同时检查 CCD。'],[232,256],'',[14]);
+page('关节与自由度','两个关节角如何决定机械臂末端？','平面 2R · 正运动学',[range('肩关节 q₁',-30,120,5,35,'°'),range('肘关节 q₂',-120,120,5,45,'°')],(a,b)=>{
+ const A1=rad(a),A2=rad(a+b),X=.45*cos(A1)+.3*cos(A2),Y=.45*sin(A1)+.3*sin(A2);
+ const x=171,y=174,ex=x+90*cos(A1),ey=y-90*sin(A1),qx=x+200*X,qy=y-200*Y;
+ let s=grid(356,345,25)+circ(x,y,150,'none',L)+circ(x,y,30,'none',L)+arr(16,y,338,y,W,1)+arr(x,318,x,12,W,1)+txt(342,y+13,'X',M)+txt(x+12,14,'Y',M);
+ s+=line(x,y,ex,ey,mx(B,65,BG),19)+line(ex,ey,qx,qy,mx(P,65,BG),16)+line(x,y,ex,ey,B,2)+line(ex,ey,qx,qy,P,2)+circ(x,y,12,BG,B,2)+circ(ex,ey,10,BG,P,2)+circ(qx,qy,6,A,BG,1.4)+txt(x,y,'1',B,12)+txt(ex,ey,'2',P,12)+line(qx,qy,qx,y,W,1,'3 4')+tag(clamp(qx+(qx<171?-36:36),30,326),clamp(qy+(qy<y?-14:14),18,326),'TCP',A);
+ return res(half(stage(svg(356,345,s,'两段机械臂与末端位置')),stack([['Body 0 → Body 1','肩关节 · 0.45 m 连杆',`q₁ = ${N(A1,3)} rad`,B],['Body 1 → Body 2','肘关节 · 0.30 m 连杆',`q₂ = ${N(rad(b),3)} rad`,P],['末端位置 · TCP',`X ${N(X,3)} m　Y ${N(Y,3)} m`,`朝向 ${a+b}°`,A]])),'两根连杆通过两个转动关节形成 2 个自由度。肘角相对第一根连杆定义；末端方向由两个关节角相加得到。');
+},['在固定基座的串联机构中检查 ArticulationRootAPI、关节两端的刚体关系和局部轴。','播放后获取 Articulation.dof_names，按关节名映射目标，不要把场景树显示顺序当成控制数组顺序。','先令 q₂ = 0，检查末端到原点是否为 0.75 m；再弯曲肘部，检查末端位姿。此处只算理想几何，不求力矩。'],[187,282,232],`# Script Editor：把路径换成已播放的机械臂根路径\nfrom isaacsim.core.experimental.prims import Articulation\narm = Articulation('/World/Arm')\nprint(arm.dof_names)\nprint(arm.get_dof_positions())`,[15,29]);
+
+page('物理后端','同一个场景换物理后端，什么会变？','6.1 · 默认 PhysX，Newton 为实验集成',[pick('当前物理后端','PhysX|Newton 1.5.0'),pick('关注的任务','刚体与关节|接触传感器|水弹性接触')],(n,t)=>{
+ const engine=n?'Newton':'PhysX',patch=t===2&&n,missing=t===2&&!n;
+ let s=grid(370,214)+rect(35,137,300,31,LT,4,W)+rect(85,59,200,78,mx(B,18,BG),7,B)+txt(185,93,'刚体',B,14);
+ if(patch){s+=ell(185,137,95,12,mx(T,54),T)+many(13,i=>arr(101+i*14,138,101+i*14,127-15*sin(i/12*PI),T,1.3));}
+ else for(const x of [98,272])s+=circ(x,136,5,O)+arr(x,136,x,104,O,1.8);
+ s+=txt(185,190,patch?'接触面与分布力 · 概念图':'离散接触点 · 概念图',M,13);
+ return res(flow([['USD 资产','物理属性与几何','Physics Schema',B],[engine,n?'实验后端':'默认后端',n?'Warp · 多种求解器':'PhysX SDK',n?O:A],['运行时接口','读取状态或设置目标','Core Experimental',T]])+half(stage(svg(370,214,s,'点接触与水弹性接触')),facts([['启动',n?'./isaac-sim.newton.sh':'./isaac-sim.sh',A],['当前任务',t===0?'核对质量、关节与控制效果':t===1?'两者都可经张量接口读取接触':patch?'需满足 SDF 与管线配置要求':'图示水弹性路径属于 Newton',P],['选择时机','在仿真启动之前完成切换',T]])),missing?'要测试 6.1 文档描述的水弹性接触，请选择 Newton 并配置两侧形状；这不是 PhysX 的默认点接触路径。':patch?'两个碰撞形状均需启用相应配置并带有效 SDF，运行时还要启用水弹性管线。不同求解器对接触刚度的使用并不相同。':'同一时刻只有一个活动物理后端。切换后应重建相关运行时对象，并用相同输入复核轨迹、接触和关节顺序。',missing?O:A);
+},['先停止仿真，在视口的物理引擎选择器切换后端，或用相应的 Linux 启动脚本。','用相同的初始位姿、关节目标和时间步对比两个后端。Newton 使用配套版本，不要直接覆盖随产品测试的依赖。','水弹性属于可选的面接触建模。检查 NewtonSDFCollisionAPI、形状的 SDF 数据与运行时 HydroelasticConfig。'],[3,234,235,256],'',[11,18]);
+page('接触与摩擦','换一种地面材料，箱子会开始滑动吗？','静摩擦阈值 · 质量 2 kg',[range('斜坡角度',0,40,1,22,'°'),range('有效静摩擦系数 μₛ',0,1,.05,.35)],(q,u)=>{
+ const a=rad(q),g=19.62,F=g*sin(a),n=g*cos(a),bound=n*u,slip=F>bound+1e-6;
+ const dx=32*sin(a),dy=32*cos(a),x=188+dx,y=154-dy;
+ let s=grid(382,286)+line(22,154,358,154,W,1,'4 4');
+ let ob=rect(-163,0,326,11,LT,2,W)+rect(-38,-64,76,64,mx(O,32,BG),3,O,1.3)+rect(-6,-63,12,62,mx(O,50,BG),0);
+ s+=move(ob,188,154,q)+arr(x,y,x,y+89,B,2.2)+arr(x,y,x+n*3.7*sin(a),y-n*3.7*cos(a),T,2)+circ(x,y,4,I);
+ if(F>.01)s+=arr(188,154,188-min(F,bound)*7*cos(a),154-min(F,bound)*7*sin(a),A,3);
+ if(slip)s+=arr(x+49*cos(a),y+49*sin(a),x+112*cos(a),y+112*sin(a),R,2.2,'5 3');
+ s+=tag(88,256,'坡角 '+q+'°',B)+tag(271,256,slip?'超过静摩擦极限':'可以保持静止',slip?R:A);
+ return res(half(stage(svg(382,286,s,'斜坡上的摩擦力、法向力和重力')),facts([['重力',N(g)+' N',B],['法向力',N(n)+' N',T],['下滑分力',N(F)+' N',O],['静摩擦上限',N(bound)+' N',A],['临界角',N(deg(Math.atan(u)),1)+'°',P]]))+key([['重力',B],['法向力',T],['所需摩擦力与上限的较小值',A]]),slip?'下滑分力超过 μₛN，静摩擦无法维持平衡。滑动后需改用动摩擦模型。':'静摩擦只需抵消当前的下滑分力。提高最大静摩擦不会让静止的箱子主动向上移动。',slip?O:A);
+},['给斜坡和方块添加碰撞形状并绑定 Physics Material。外观材质不能代替物理材质。','确定材料组合规则后再用有效摩擦系数对照。缓慢改变坡角，观察箱子开始滑动的时刻。','这里忽略倾覆、接触离散和求解误差，只使用静止阈值 tan θ ≤ μₛ。'],[232,235],'',[13,17]);
+function servo(k,d,limit,J=.1){let q=0,v=0,peak=0,values=[[0,0]],hit=false;for(let j=1;j<=2000;j++){const raw=k*(PI/4-q)-d*v;const tau=clamp(raw,-limit,limit);if(abs(tau-raw)>1e-8)hit=true;v+=tau/J*.001;q+=v*.001;peak=max(peak,q);if(j%10===0)values.push([j/1000,deg(q)])}return {q:deg(q),peak:deg(peak),values,hit}}
+page('关节调参','关节到目标后，为什么还会来回摆？','单自由度教学模型 · 目标 45°',[range('刚度 Kp',0,60,1,20),range('阻尼 Kd',0,8,.1,.8),range('力矩上限',1,25,1,12,'N·m')],(k,d,lim)=>{
+ const z=servo(k,d,lim),ratio=k?d/(2*sqrt(.1*k)):0;
+ return res(chart([[[[0,45],[2,45]],B,'目标 45°','5 4'],[z.values,A,'简化角响应']],2,-10,90,'关节角 / °')+track([[N(z.q,1)+'°','2 秒末位置',A],[N(max(z.peak-45,0),1)+'°','最大超调',O],[k?N(ratio):'—','线性阻尼比',P],[z.hit?'触发':'未触发','力矩限幅',z.hit?O:T]]),!k?'位置刚度为零，只有速度阻尼不能把静止关节拉向位置目标。':`转动惯量取 0.10 kg·m²。未限幅模型的临界阻尼约为 ${N(2*sqrt(.1*k))} N·m·s/rad。${z.hit?'此处已出现限幅，实际曲线会偏离理想线性响应。':'保持刚度不变，改变阻尼观察超调和收敛速度。'}`);
+},['在 Tools → Robotics → Asset Editors → Gain Tuner 中选择关节。先检查关节限位、自碰撞与最大驱动力，再做 Snap to Limits 或 Stress 测试。','本图使用力矩型单关节模型 τ = clamp(Kp·(q*−q)−Kd·q̇)，内部角度为弧度，每 1 ms 用半隐式欧拉法积分。省略重力、摩擦、联动和引擎隐式求解。','调节真实 USD 驱动时先确认角度单位和力驱动／加速度驱动模式。不要照抄教学参数。'],[161,157,187,429],'',[12,18]);
+function pose(v,a,t){return abs(a)<1e-7?[v*t,0,0]:[v/a*sin(a*t),v/a*(1-cos(a*t)),a*t]}
+function drivePlot(lines,tmax=3){const w=400,h=291,p=36,pts=lines.map(([v,o])=>Array.from({length:71},(_,i)=>pose(v,o,tmax*i/70))),all=pts.flat(),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),left=min(-.25,...xs),right=max(.5,...xs),bot=min(-.35,...ys),top=max(.35,...ys),k=min(145,(w-2*p)/(right-left),(h-2*p)/(top-bot));const X=x=>w/2+(x-(left+right)/2)*k,Y=y=>h/2-(y-(bot+top)/2)*k;let s='';
+ for(let z=-8;z<=8;z+=.5){s+=line(X(z),0,X(z),h,L,.7)+line(0,Y(z),w,Y(z),L,.7);}
+ s+=circ(X(0),Y(0),4,BG,W,1.5)+txt(X(0),clamp(Y(0)+(Y(0)>225?-24:23),20,252),'起点',M,12);
+ pts.forEach((ls,i)=>{const c=lines[i][2];s+=path('M'+ls.map(([x,y])=>N(X(x))+' '+N(Y(y))).join('L'),c,2.6,'none',i===0&&lines.length>1?'6 5':'');const [x,y,a]=ls.at(-1);s+=move(rover(c),X(x),Y(y),-deg(a),.79)});
+ s+=txt(12,17,'俯视 · '+tmax+' s',M,12,'start')+line(17,268,17+k*.5,268,M,2)+txt(21+k*.5,268,'0.5 m',M,11,'start');return stage(svg(w,h,s,'由车速与偏航角速度计算的平面轨迹'));
+}
+page('差速底盘','一条 Twist 命令如何分给左右轮？','轮距 b = 0.50 m · 半径 r = 0.10 m',[range('前进速度 v',-.5,1,.05,.6,'m/s'),range('偏航角速度 ω',-1.5,1.5,.05,.6,'rad/s')],(v,o)=>{
+ const left=(v-o*.25)/.1,right=(v+o*.25)/.1,[x,y,a]=pose(v,o,3);
+ return res(half(drivePlot([[v,o,A]]),stack([['control_point','轮轴中点，车体 +X 向前',`v = ${N(v)}   ω = ${N(o)}`,B],['差速逆运动学','左轮 (v − ωb/2) / r','右轮 (v + ωb/2) / r',P],['目标轮速 · rad/s',`左 ${N(left)}　右 ${N(right)}`,'顺序：[left, right]',A]]))+track([[N(x)+' m','X 位移',B],[N(y)+' m','Y 位移',T],[N(deg(a),1)+'°','累计偏航',A]]),`${!v&&!o?'两轮都静止。':!v?'零线速度、非零角速度时，两轮反向旋转，轮轴中点原地转向。':!o?'两轮同速，走直线。':`理想轨迹半径为 ${N(abs(v/o))} m。`}此处忽略打滑和加速过程，轨迹起始朝向为向右。`);
+},['Linux 工作站可在安装目录运行下面的官方示例。它使用 Jetbot 的实际参数，不是图中自定的 0.10 m 半径。','DifferentialDriveController 接受 control_point 站点的线速度和角速度。应同时提供两者，即使其中一项是 0。','按关节名解析输出，调用 set_dof_velocity_targets。先试直行，再试原地旋转，以检查正方向和左右轮顺序。'],[199,198,333],`./python.sh standalone_examples/api/isaacsim.robot_motion.controllers/differential_drive.py`,[17,25]);
+page('里程计误差','命令走直线，为什么车却向一侧偏？','5 秒行程 · 轮距 0.50 m',[range('左轮有效半径',.08,.12,.001,.095,'m'),range('右轮有效半径',.08,.12,.001,.105,'m')],(l,r)=>{
+ const v=2.5*(l+r),o=5*(r-l)/.5,[x,y,a]=pose(v,o,5);
+ return res(half(drivePlot([[.5,0,B],[v,o,O]],5),facts([['编码器读数','左右轮均为 5 rad/s',P],['估计模型','左右半径均为 0.100 m',B],['地面线速度',`左 ${N(5*l,3)} / 右 ${N(5*r,3)} m/s`,O],['行程末误差',N(hypot(x-2.5,y),3)+' m',A],['偏航偏差',N(deg(a),1)+'°',T]]))+key([['按标称轮径估计',B],['按有效轮径计算',O]]),abs(o)<1e-6?'左右半径一致，偏航误差为零。若同时偏离标称值，仍会产生沿程距离误差。':'两侧轮速读数相同并不代表地面线速度相同。半径更大的一侧走得更快，车身会向另一侧转。',O);
+},['本例只比较轮径误差，不含滑移。使用同一初始位姿记录轮速积分结果和仿真真值。','检查车轮碰撞体半径、机器人实际轮距以及里程计算法的配置。不要把视觉网格半径当作接触半径。','先做直线标定，再做原地旋转标定。不要让两个节点同时发布同一条 odom → base_link 变换。'],[199,338,170],'',[16,26]);
+page('参数辨识','怎样判断模型参数更接近参考运动？','System Identification · 6.1 Beta',[range('候选转动惯量',.04,.24,.01,.18,'kg·m²'),pick('输入轨迹','辨识集 · 低频|验证集 · 高频')],(J,test)=>{
+ const hz=test?2.5:.8;
+ function replay(inertia){let q=0,v=0,out=[[0,0]];for(let i=1;i<=2000;i++){const torque=.9*sin(2*PI*hz*i/1000);v+=(torque-.5*v-4*q)*.001/inertia;q+=v*.001;if(i%10===0)out.push([i*.001,deg(q)])}return out;}
+ const ref=replay(.10),cand=replay(J),rmse=sqrt(cand.reduce((s,p,i)=>s+(p[1]-ref[i][1])**2,0)/cand.length),bound=Math.ceil(max(1,...ref.concat(cand).map(r=>abs(r[1])))/2)*2;
+ return res(chart([[ref,T,'合成参考轨迹','5 4'],[cand,O,'候选参数回放']],2,-bound,bound,'角位移 / °')+track([[N(hz,1)+' Hz','正弦力矩频率',B],[N(rmse,3)+'°','角度均方根误差',O],[N(J)+' kg·m²','候选惯量',A]]),'用相同的指令驱动两组模型，把残差压低后，再换另一段轨迹验证。这里的参考曲线由 0.10 kg·m² 模型生成，并非真实机器测量。');
+},['通过 Window → Extensions 启用 isaacsim.robot_setup.sysid.ui，再到 Tools → Robotics → Asset Editors → System Identification。','导入带时间戳的命令和运动记录，核对关节名、初始条件与单位。6.1 工具支持 CSV、ROS 2 bag 和 MCAP 等数据源。','结构正确后才做参数辨识。将不同频率的运动留作验证，避免仅拟合某一条轨迹。图中是一维弹簧阻尼模型的演示。'],[170,3],'',[15,34]);
+
+function lens(mode,shift=0,lit=1,front=0,caption=true){
+ const seg=mode===2||mode===4,depth=mode===1,boxes=mode===3;
+ const dark=depth?'#182139':seg?'#182131':'#22313a',light=seg?'#273247':depth?'#374d6c':'#3a4a54';
+ let s=rect(0,0,400,256,dark,0)+rect(0,0,400,120,light,0);
+ if(!seg){for(let j=-5;j<=5;j++)s+=line(200+j*34,120,200+j*110,260,'#586c79',.8);for(const y of [135,155,187,232])s+=line(0,y,400,y,'#586c79',.8);}
+ s+=rect(112,31,176,89,seg?'#303d50':'#2a3a46',1);if(!seg)s+=many(6,i=>line(115,37+i*14,285,37+i*14,'#4a606e'));
+ for(const f of [0,1]){let shelf=poly([[0,15],[94,50],[94,132],[0,178]],seg?'#53628a':'#19272f');
+  for(let i=0;i<3;i++){let y=32+53*i;shelf+=poly([[0,y-12],[90,51+i*30],[90,56+i*30],[0,y-5]],seg?'#53628a':depth?'#577596':'#bd7844');}shelf+=rect(85,47,10,88,seg?'#53628a':'#788692',1);s+=f?gr(shelf,'translate(400 0) scale(-1 1)'):shelf;}
+ const crate=(x,y,w,k,label)=>{const h=w*.75,t=w*.21,side=w*.23,face=seg?k:depth?k:k;
+ let b=poly([[x,y],[x+side,y-t],[x+w,y-t],[x+w-side,y]],seg||depth?face:mx(k,75,'#fff'))+rect(x,y,w-side,h,face,0)+poly([[x+w-side,y],[x+w,y-t],[x+w,y+h-t],[x+w-side,y+h]],seg||depth?face:mx(k,75,'#111d27'));
+ if(!seg&&!depth)b+=rect(x+w*.31,y,w*.14,h,mx(k,70,'#fff'),0)+rect(x+w*.06,y+h*.49,w*.16,h*.29,'#f2ead9',1)+many(4,i=>line(x+w*.078+i*w*.033,y+h*.53,x+w*.078+i*w*.033,y+h*.74,'#3d4142',.75));
+ if(boxes)b+=rect(x-3,y-t-3,w+6,h+t+6,'none',2,'#ccfc70',2)+rect(x-3,y-t-24,53,20,'#ccfc70',1)+txt(x+23,y-t-14,label,'#141c18',12,'middle',600);
+ return b;};s+=crate(80+shift,114,75,seg?'#74dbc3':depth?'#638db6':'#b9854d','box A')+crate(199+shift+front,130,119,mode===4?'#bfa2fc':seg?'#74dbc3':depth?'#b2deef':'#da9757','box B');
+ if(!seg&&!depth&&lit!==1)s+=rect(0,0,400,256,lit===0?'#080e1d72':'#ffeecc32',0);
+ if(caption)s+=rect(9,9,167,23,'#101b24df',5)+txt(18,20,['RGB  /  示意','轴向深度  /  近处更亮','语义分割  /  同类同色','检测框  /  示意','实例分割  /  分开编号'][mode],'#e4eef3',12,'start',500);
+ return stage(svg(400,256,s,'同一仓库相机视角的多种输出示意'));
+}
+page('成像链路','相机 Prim 建好了，程序从哪里拿像素？','合成示意 · 非引擎截图',[pick('输出通道','RGB 颜色|轴向深度|语义分割|二维框|实例分割')],i=>{
+ const a=['rgb','distance_to_image_plane','semantic_segmentation','bounding_box_2d_tight','instance_segmentation'][i];
+ return res(half(lens(i),stack([['RtxCamera','创建或包装相机 Prim','镜头 · 位姿 · 采样率',B],['CameraSensor','管理指定分辨率的渲染产品','Render Product',T],['Annotator','提取当前通道的结果',a,A]]))+facts([['读取接口',`sensor.get_data("${a}")`,P],['如何解释',['颜色通道，注意原始数组是否含 Alpha。','每个像素沿光轴的距离。','两个箱子属于同一语义类。','每个可见目标的屏幕包围框。','同类箱子分别获得不同实例标识。'][i],T]]),'一个相机可以产生多类输出。图中所有通道来自同一个简化场景，颜色是可视化映射，不能直接当作原始深度或类别编号。');
+},['在 Stage 中创建 Camera。用 isaacsim.sensors.experimental.rtx 下的 RtxCamera 设置相机属性，再用 CameraSensor 配置运行时采集。','为所需通道连接 Annotator，等传感器真正出帧后再读。get_data 返回数组与信息字典；语义框需要有效标签。','用工作站自带的相机示例验证 RGB 与轴向深度，确认保存的输出与预期分辨率一致。'],[242,374,252],`./python.sh standalone_examples/api/isaacsim.sensors.experimental.rtx/create_camera_basic.py`,[20,21,31]);
+page('针孔投影','为什么焦距变长后，同一个箱子会移出画面？','理想针孔 · 宽 640 px，主点 320 px',[range('焦距 fₓ',200,900,10,450,'px'),range('目标横向 X',-2,2,.05,1.1,'m'),range('前向深度 Z',1,5,.1,3,'m')],(f,x,z)=>{
+ const u=320+f*x/z,visible=u>=0&&u<640,hf=deg(2*Math.atan(320/f)),k=min(58,156/max(2,320/f*5)),sx=184,sy=251,bx=sx+k*x,by=sy-43*z;
+ let scene=grid(368,291)+poly([[sx,sy],[sx-k*320/f*5,36],[sx+k*320/f*5,36]],mx(B,10,BG),mx(B,65,BG))+line(sx,sy,sx,29,W,1,'5 4')+line(sx,sy,bx,by,visible?A:O,1.7)+circ(bx,by,5,visible?A:O)+rect(sx-12,sy-2,24,14,B,4)+tag(clamp(bx,51,317),by-17,`Z ${N(z,1)} m`,visible?A:O);
+ scene+=txt(184,280,'俯视 · 光轴朝上',M,12);
+ let pic=grid(336,192,24)+line(168,0,168,192,W,1,'4 4')+line(0,96,336,96,W,1,'4 4');if(visible)pic+=circ(u/640*336,96,6,A)+line(u/640*336,50,u/640*336,142,A,1);pic+=tag(168,169,visible?'u = '+N(u,1)+' px':'目标在视野外',visible?A:O);
+ return res(half(stage(svg(368,291,scene,'视场和目标中心')),`<div>${stage(svg(336,192,pic,'像面中的投影点'))}${note('光学坐标系：+X 向右，+Z 朝前。')}</div>`)+track([[N(hf,1)+'°','水平视场角',B],[N(u,1)+' px','投影横坐标',visible?T:O],[visible?'在画面内':'越界','目标中心',visible?A:O]]),`u = fₓ X / Z + cₓ。当前前方 ${N(z,1)} m 处的可视宽度约 ${N(640*z/f)} m。此处 fₓ 以像素计，不能把数值直接填进相机的物理焦距字段。`,visible?A:O);
+},['用 640 像素宽的无畸变相机，令主点位于画面中心。固定目标与镜头相对位置。','对于居中针孔模型，fₓ = 物理焦距 ÷ 水平光圈宽度 × 图像宽度；前两项使用相同长度单位。','和真实相机对齐时需同时检查分辨率、内参、畸变模型和外参。此处只判断目标中心，不判断物体整体是否可见。'],[242,429],'',[21]);
+page('深度与外参','一块平墙上，为什么边缘比中心“更远”？','光学坐标 · 以同一相机中心为原点',[range('离光轴的横向距离',0,3,.1,1.8,'m'),range('平墙深度 Z',1,5,.1,3,'m'),pick('坐标表示','ROS 光学系|USD 相机系')],(x,z,usd)=>{
+ const r=hypot(x,z),cx=75,cy=246,X=cx+x*86,Y=cy-z*38;
+ let s=grid(381,295)+rect(21,Y-12,339,12,LT,3,W)+line(21,Y,360,Y,B,2)+line(cx,cy,cx,Y,B,2.4,'5 4')+line(cx,cy,X,Y,A,2)+circ(X,Y,5,A)+rect(cx-16,cy,32,19,E,4,B)+txt(cx,278,'相机',M,12)+tag(43,(Y+cy)/2,N(z,1),B)+tag((cx+X)/2+34,(Y+cy)/2+12,N(r),A)+tag(clamp(X,64,313),Y-25,`X = ${N(x,1)}`,T);
+ return res(half(stage(svg(381,295,s,'轴向深度和视线距离对照')),stack([['distance_to_image_plane','到像平面平行面的轴向深度',N(z)+' m',B],['distance_to_camera','从相机中心到目标点的直线距离',N(r)+' m',A],[usd?'USD 相机坐标':'ROS 光学坐标',usd?'+Y 向上，−Z 向前':'+Y 向下，+Z 向前',`(${N(x,1)}, 0, ${N(usd?-z:z,1)})`,P]])),`两个深度值相差 ${N(r-z)} m。相机本地坐标改用另一种约定时绕 X 轴旋转 180°，真实距离不变。`);
+},['让光轴垂直于平墙，比较 distance_to_camera 和 distance_to_image_plane 两种输出。','在给定深度为轴向 Z 时，使用 X = (u−cₓ)Z/fₓ 反投影。若输入是射线长度，需要先归一化射线方向。','先区分车体世界轴、USD 相机轴和 ROS 光学轴。桥接已完成的轴转换不要重复应用。'],[242,429,336],'',[9,26]);
+function rayDistance(x,y,dx,dy,box){let lo=0,hi=Infinity;for(const [o,d,b,l] of [[x,dx,box[0],box[2]],[y,dy,box[1],box[3]]]){if(abs(d)<1e-8){if(o<b||o>b+l)return Infinity;continue;}let p=(b-o)/d,q=(b+l-o)/d;lo=max(lo,min(p,q));hi=min(hi,max(p,q));}return hi>=lo?lo:Infinity;}
+page('RTX LiDAR','为什么点云只剩一段圆弧？','Example_Rotary · 基准扫描率 10 Hz',[pick('传感器 tick_rate','10 Hz · 与扫描率一致|20 Hz · 不一致'),pick('输出累计','开启累计|逐帧部分扫描'),range('示例每圈射线数',48,240,24,120)],(mismatch,part,n)=>{
+ const full=!mismatch&&!part,x=182,y=145,boxes=[[15,44,75,43],[258,28,82,45],[279,126,43,51],[78,214,126,38],[23,125,48,49],[277,199,64,41]],arc=full?2*PI:PI/3;
+ let s=grid(370,288)+many(3,i=>circ(x,y,(i+1)*43,'none',L));
+ boxes.forEach(([a,b,w,h])=>{s+=rect(a,b,w,h,LT,3,W)});let hits=0;
+ for(let i=0;i<n;i++){
+ const a=-arc/2+2*PI*i/n;if(a>=arc/2-1e-6)break;const u=cos(a),v=sin(a),d=min(...boxes.map(b=>rayDistance(x,y,u,v,b))),end=min(d,168);
+ if(i%2===0)s+=line(x,y,x+u*end,y+v*end,mx(T,32,BG),.85);
+ if(d<=168){hits++;s+=circ(x+d*u,y+d*v,2.65,A);}}
+ s+=circ(x,y,15,BG,T,1.4)+circ(x,y,6,T)+tag(183,268,full?'完整扫描':'局部扇区',full?A:O);
+ return res(half(stage(svg(370,288,s,'平面射线与仓库货架最近交点')),stack([['OmniLidar','扫描率 scanRateBaseHz = 10',`tick_rate = ${mismatch?20:10} Hz`,B],['RTXSensor','渲染结果写入输出通道','GenericModelOutput',T],['LidarSensor',full?'预期为完整一圈':'仅获得局部扫描',`本示意命中 ${hits} 个点`,full?A:O]])),mismatch?'在 6.1 的 OmniLidar 中，tick_rate 与 scanRateBaseHz 不匹配会退回部分扫描。打开累计也不能修正此配置。':part?'当前按帧输出，没有做跨帧累计。图用 60 Hz 更新下的理想 60° 扇区示意。':'两个频率一致并开启累计，旋转式雷达可跨帧汇成一圈。图中只计算二维最近交点，不模拟光学材质和多回波。',full?A:O);
+},['创建或包装 OmniLidar，连接渲染产品与 GenericModelOutput。检查扫描率和传感器 tickRate 两项。','需要完整 LaserScan 时同时核对 accumulate_outputs、水平覆盖和时间戳。不要把每帧部分点云当作整圈。','以下为 Script Editor 中的建模片段，不含读数循环。名称已存在时请调整路径。'],[247,252],`from isaacsim.sensors.experimental.rtx import Lidar\nlidar = Lidar.create('/World/Lidar', config='Example_Rotary', tick_rate=10.0)`,[24,30]);
+page('物理传感器','转弯和接触事件，分别由谁测量？','物理步采样 · 理想读数',[pick('传感器','IMU 陀螺仪|接触传感器'),pick('参数组合','轻度滤波 / 低阈值|较重滤波 / 高阈值')],(contact,j)=>{
+ const n=j?10:2,thr=j?20:5,raw=Array.from({length:61},(_,i)=>i>=15&&i<40?contact?(i<24?12:26):1.2:0);
+ const val=raw.map((x,i)=>contact?(x>=thr?min(x,22):0):raw.slice(max(0,i+1-n),i+1).reduce((a,b)=>a+b,0)/min(i+1,n));
+ return res(chart([[raw.map((u,i)=>[i/60,u]),B,contact?'示例输入力':'局部 Z 轴角速度','5 4'],[val.map((u,i)=>[i/60,u]),A,contact?'阈值与上限处理后':'滑动平均后']],1,0,contact?28:1.6,contact?'接触力 / N':'角速度 / rad·s⁻¹')+facts(contact?[['ContactSensor','读取物理张量的接触数据，可限定检测区域。',T],['阈值示例',`下限 ${thr} N，上限 22 N，图中忽略未达到下限的接触。`,O]]:[['IMUSensor','局部轴上的加速度和角速度，图中选取角速度。',T],['平均窗口',`${n} 个 60 Hz 样本，理想阶跃完全进入窗口需 ${N((n-1)/60,3)} s。`,P]]),contact?'本图只示意一维阈值与饱和。接触传感器需要有效的刚体祖先和产生接触的碰撞几何。':'增加平均窗口可以减小高频抖动，也会延迟突变响应。图中用理想阶跃表现这个代价。');
+},['新项目可查 isaacsim.sensors.experimental.physics 中的 IMUSensor 和 ContactSensor。它们按物理步读取，外部发布可以另设节拍。','IMU 要先检查安装方向，再排查单位、重力选项和滤波宽度。接触传感器还需检查父刚体、碰撞 API、检测半径和阈值。','6.1 中 Newton 也支持 IMU 与接触传感器。动态刚体要为该后端正确配置质量。'],[258,256,3],'',[4,13]);
+page('多速率采样','60 Hz 物理更新，是否意味着每秒有 60 张图？','每列 1 次应用更新 · 共 0.2 仿真秒',[pick('相机 tick_rate','0 · 每次更新触发|30 Hz|15 Hz|10 Hz',2),pick('图像格式','640×480 RGB8|1280×720 RGB8|1920×1080 RGB8',1),pick('实时率 RTF','1.0|0.5|0.25')],(i,j,k)=>{
+ const hz=[60,30,15,10][i],[a,b]=[[640,480],[1280,720],[1920,1080]][j],speed=[1,.5,.25][k],w=dw,bw=w/12;
+ const rows=[['物理步',1,A],['相机',60/hz,B],['LiDAR 完整扫描',6,T],['IMU 话题 · 每 2 步一次',2,P]];
+ let s='';rows.forEach(([name,g,c],j)=>{let y=j*60;s+=txt(0,y+11,name,M,12,'start')+txt(w,y+11,60/g+' Hz',c,12,'end');for(let i=1;i<=12;i++){let on=i%g===0;s+=rect((i-1)*bw+1,y+26,bw-3,22,on?mx(c,28):E,4)+txt((i-.5)*bw,y+37,on?'●':'·',on?c:W,12);}});
+ return res(svg(w,241,s,'物理、相机、雷达和 IMU 发布在仿真时间上的节拍')+track([[hz+' Hz','仿真采样频率',B],[N(hz*speed,2)+' Hz','墙钟估计频率',T],[N(a*b*3*hz*speed/1e6,2)+' MB/s','原始 RGB8 载荷',A]]),'假设每个应用更新对应一个物理步，且无排队、丢帧或压缩。带宽按宽 × 高 × 3 × 墙钟帧率计算，不含 DDS 和网络头。');
+},['RTX 传感器按 omni:sensor:tickRate 调度。相机设 0 表示自动触发，LiDAR 应核对扫描率，不能照搬相机配置。','图中固定 60 次有效更新每仿真秒。分别检查相机时间戳与 ros2 topic hz，后者测得的到达频率会受实时率和系统负载影响。','6.0 起多速率渲染默认开启。优先使用传感器 tick_rate，避免用已弃用的 frameSkipCount 推算频率。'],[252,339,242,247],'',[4,27,35]);
+
+page('驱动图','/cmd_vel 已经到达，车为什么还不按预期转弯？','ROS 2 Bridge · 教学车 r = 0.10 m，b = 0.50 m',[pick('节点配置','正确连接|漏接执行触发|关节顺序反了|目标机器人路径无效'),pick('速度输入','直行 0.4 m/s|左转 0.4 m/s，0.8 rad/s|原地左转 1 rad/s',1)],(i,j)=>{
+ let v=j===2?0:.4,o=[0,.8,1][j],l=(v-.25*o)*10,r=(v+.25*o)*10;
+ return res(pair(node(['执行线 · On Playback Tick',i===1?'控制节点未接到触发':'播放中持续触发图执行','tick → execIn',i===1?R:A]),node(['数据线 · ROS2 Subscribe Twist','Break 3-Vector 提取分量',`linear.x = ${v}   angular.z = ${o}`,B]))+branch('速度单位转换与向量拆分')+flow([['Differential Controller','计算左右轮目标',i===1?'未执行':`[${N(l,1)}, ${N(r,1)}] rad/s`,P],['Articulation Controller',i===3?'目标路径未解析':i===2?'绑定顺序：右、左':'绑定顺序：左、右',i===3?'targetPrim = 无效':'targetPrim = /World/Rover',i===3||i===2?O:T]])+facts([['预期表现',i===1?'没有新的轮速计算结果':i===3?'目标值未应用到车轮':!o?'两轮同速，直行':i===2?'左右轮目标互换，向右转':'按命令向左转',i?O:A],['控制来源','示例沿用官方 TurtleBot 的接线逻辑，轮径、轮距为本手册自定义。']]),['先核对执行触发，再看数据端口。接收到一条消息和每个更新周期都执行控制器是两件事。','只接数据输入不保证需要执行触发的节点被调度。按示例把控制节点接到播放节拍。','直行时左右目标相等，接反也不容易发现。切换到原地左转最容易暴露这个问题。','确认目标路径能解析到实际 Articulation，检查导入后名称和仿真是否已开始。'][i],i?O:A);
+},['在 Extension Manager 启用 isaacsim.ros2.bridge。打开 Window → Graph Editors → Action Graph，创建 ROS 2 Context 和 Twist 订阅节点。','从消息中提取 linear.x 与 angular.z。按需转换场景单位，检查 Differential Controller 的轮距和半径。给控制器接入执行触发，再把速度数组送到 Articulation Controller。','在独立且已配置 ROS 2 的终端检查消息类型、订阅关系和实际输出频率。此例使用 geometry_msgs/msg/Twist。'],[333,330,199],`ros2 topic info /cmd_vel --verbose\nros2 topic echo /cmd_vel`,[16,28,29]);
+page('TF 与里程计','激光点云和地图为什么对不齐？','Nav2 示例 · 变换方向为父 → 子',[pick('TF 状态','完整树|缺少 map → odom|传感器外参缺失|重复发布 base_link')],i=>{
+ const treeGraph=tree([[0,'map','地图',P],[1,'odom',i===1?'断开':'定位修正',i===1?R:B],[2,'base_link',i===3?'双来源':'里程计',i===3?R:A],[3,'laser_frame',i===2?'断开':'静态外参',i===2?R:T],[3,'camera_link','静态外参',T],[4,'optical_frame','光学轴',T]],380);
+ return res(half(treeGraph,checks([['map → odom',i===1?'没有定位变换':'定位系统提供全局校正',i!==1],['odom → base_link',i===3?'里程计和真值重复发布':'连续局部运动估计',i!==3],['base_link → laser_frame',i===2?'消息帧无法接到车体':'刚性安装通常使用 /tf_static',i!==2]]))+strip('6.1 · 动态 TF 的发布路径')+flow([['Isaac Compute Transform Tree','计算选定 Prim 的变换','',B],['ROS 2 Publish Transform Tree','接收帧名、平移和旋转','',P],['/tf','兼容发布者可按时间戳合并','',T]]),['查某一帧的点云时，要在同一时间戳上找到完整变换链。兼容的动态 TF 聚合批次可能要等下一时间戳才发出。','局部里程计仍可用，但没有定位结果就不能可靠地把局部轨迹放进全局地图。','话题可以正常收到，但 RViz 找不到激光帧与固定帧的关系。核对 header.frame_id 和静态外参。','同一子帧应由唯一来源维护。把真值与估计值放在独立帧中，不要让两个源竞争同一条边。'][i],i?O:A);
+},['6.0 及之后，计算变换与发布变换由不同节点完成。把计算节点的 execOut、父子帧、位姿数组连接到发布节点。','检查父帧、子帧、时间戳与 ROS 域。6.1 可聚合同一进程中域、话题、静态模式与 QoS 兼容的 TF 发布。','用下面的命令检查从地图到激光帧的链。图中帧名为示例，按实际工程替换。'],[338,3,349],`ros2 run tf2_ros tf2_echo map laser_frame\nros2 topic echo /tf_static --once`,[9,21,27]);
+page('仿真时间','暂停仿真后，为什么 ROS 节点的时钟还在走？','相对时间 · 第 2 至 4 秒暂停',[pick('外部节点时钟','use_sim_time = true|use_sim_time = false|启用仿真时间但无 /clock'),pick('运行时实时率','RTF 1.0|RTF 0.5')],(mode,j)=>{
+ const k=j?.5:1,sim=t=>k*(min(2,t)+max(0,t-4)),ros=t=>mode===1?t:mode===2?0:sim(t),last=ros(6);
+ return res(chart([[trace(60,6,t=>t),D,'墙钟','3 5'],[trace(60,6,sim),A,'仿真时间'],[trace(60,6,ros),B,'节点采用的时间','6 4']],6,0,6,'从起点累计的秒数','墙钟 / s')+track([[N(sim(6),1)+' s','仿真时间',A],[N(last,1)+' s','节点用时',B],[N(last-sim(6),1)+' s','相对进度差',mode?O:T]]),['节点以 /clock 为准，暂停段的仿真时间不前进。两条曲线因此重合。','节点继续使用系统时间。这里比较相对经过时间，实际系统时钟还可能采用完全不同的纪元。','启用了仿真时间但尚未收到时钟，示例 ROS 时间保持 0。先检查 /clock 的发布者、域和 QoS。'][mode],mode?O:A);
+},['建立 On Playback Tick、ROS 2 Context、Isaac Read Simulation Time、ROS 2 Publish Clock 组成的时钟发布图。','在实际使用的节点上设置 use_sim_time，并检查消息时间戳是否也来自仿真时钟。每个需要同步的节点都要单独配置。','本图演示 Pause。Stop 再 Play 的默认时间通常保持单调；需要从零起步时检查 resetOnStop。'],[334,335,252],`ros2 topic echo /clock --once\nros2 node list\n# 将 /rviz2 替换为实际节点名\nros2 param get /rviz2 use_sim_time`,[4,24,26]);
+page('DDS 联通','两端都在运行，为什么还是收不到 /scan？','仅演示 DDS 型 RMW · 假设网络和权限正常',[pick('两端差异','配置兼容|域编号不同|命名空间不同|消息类型不同|可靠性不兼容|没有新扫描'),pick('Reader 要求','BEST_EFFORT|RELIABLE',1)],(i,j)=>{
+ const be=i===4,fail=i===1||i===2||i===3||be&&j,arrive=!fail&&i!==5;
+ return res(pair(node(['Isaac Sim · 发布端','ROS_DOMAIN_ID = 7',`/scan · LaserScan · ${be?'BEST_EFFORT':'RELIABLE'}`,B]),node(['外部 ROS 2 · 订阅端','ROS_DOMAIN_ID = '+(i===1?'8':'7'),`${i===2?'/r1/scan':'/scan'} · ${i===3?'PointCloud2':'LaserScan'} · ${j?'RELIABLE':'BEST_EFFORT'}`,T]))+strip('逐项核对 · 此处独立比较配置')+checks([['通信域',i===1?'不同域，默认不会相互发现':'相同域编号',i!==1],['最终话题名与消息类型',i===2?'命名空间导致解析后的名称不同':i===3?'LaserScan 和 PointCloud2 不同':'名称与消息类型一致',i!==2&&i!==3],['可靠性请求与提供',be&&j?'尽力发布无法满足可靠订阅':'写端提供的可靠性不低于请求',!(be&&j)],['实际数据',fail?'端点未建立有效关联':i===5?'已匹配，但没有新的完整扫描':'本例可接收新的扫描',arrive]]),['在 DDS 型 RMW 下，订阅者与发布者要能发现并通过兼容性检查。ROS 2 也有不走 DDS 的 RMW。','检查启动 Isaac Sim 的环境和外部节点的 ROS_DOMAIN_ID。图中的数字 7 只是示例。','对比解析后的完整话题名，而不只看节点配置中的短名称。','检查消息类型和对应转换节点；二维扫描与三维点云不能只靠重命名互换。',j?'把订阅可靠性切到 BEST_EFFORT，可看到请求与提供重新兼容。':'当前读端接受尽力交付，所以即使写端是 BEST_EFFORT 也能匹配。','发现成功不意味着有新帧。检查 Play 状态、传感器输出和 LiDAR 累计配置。'][i],arrive?A:O);
+},['这里限定 DDS 型中间件。6.1 启动器在没有外部配置时，Linux 通常选 Fast DDS，Windows 默认选择 Zenoh；不能把两者混作同一条 DDS 数据链。','先核对 ROS 2 发行版和 RMW。官方测试与推荐的版本包括 Humble 和 Jazzy。','进入 Play 后检查话题类型、端点的 QoS 与数据到达频率。若源端已停止出帧，调 QoS 无法修复。'],[328,279,358,339],`ros2 topic list -t\nros2 topic info /scan --verbose\nros2 topic hz /scan`,[22,25]);
+page('ROS 2 Control','控制回路在外部节点，还是在仿真进程内？','6.1 新增 · isaacsim.ros2.control',[pick('控制路径','进程内 Controller Manager|外部控制器与 Bridge'),pick('关节驱动配置','刚度大于零|仅有阻尼|驱动存在但增益均为零|没有 Drive')],(mode,j)=>{
+ const iface=['position','velocity','effort','state only'][j];
+ let body=mode?flow([['外部控制器','发布关节命令','ROS 2 节点',B],['ROS 2 Bridge','接收话题并转换','OmniGraph / Python',P],['关节接口','执行目标并发布状态','Articulation',A]])+branch('关节状态经话题反馈给外部节点'):node(['应用进程 · Isaac Sim','控制器管理器由物理步驱动','isaacsim.ros2.control',B])+branch('每次控制更新')+flow([['read','读关节状态','q / q̇',B],['update','执行已加载的控制器','Controller Manager',P],['write','写回模拟硬件','command',A]]);
+ return res(body+facts([['配置推断',mode?'外部控制器显式选模式。当前检查项：'+['有位置刚度','仅速度阻尼','无增益驱动','未设置驱动'][j]:`进程内扩展推断：${iface}`,O],['频率边界',mode?'检查发布频率、队列与仿真执行节拍。':'Controller Manager 的 update_rate 受物理步频上限约束。',T],['数据路径',mode?'指令与反馈可跨进程。':'控制内环不必为每次读写都跨 ROS 话题。',P]]),mode?['位置目标需要非零驱动刚度。注意关节角的单位。','阻尼可对速度误差产生驱动力，核对速度目标与力矩上限。','在没有增益的情况下仅发送位置目标通常不能驱动车轮。','缺少 Drive 时，应检查命令是否有实际可执行的驱动路径。'][j]:j===3?'没有 Drive 的关节可上报状态，但不能接受该扩展的驱动命令。':'这是扩展根据 USD 驱动配置推断出的模式。带驱动的关节还会导出多种接口，实际占用由控制器决定。');
+},['官方扩展示例在 Play 时根据 USD 生成机器人描述。检查 targetPrim 下的 ArticulationRootAPI 和可控转动／移动关节。','为进程内控制器提供 YAML、仿真时钟和匹配的物理步频。避免同一个 DOF 同时由两套控制链写入。','Linux 安装目录下可先跑下方自检。官方示例成功时打印 DEMO SMOKE TEST: PASS。图中未执行此命令。'],[353,3],`./python.sh standalone_examples/api/isaacsim.ros2.control/ros2_control_smoke_test.py --headless`,[12,15,25]);
+function mapDemo(inflate,barrier){
+ const w=29,h=20,idx=(x,y)=>y*w+x,base=new Set(),sz=13,st=idx(3,10),goal=idx(25,10);
+ const block=(X,Y,W,H)=>{for(let j=Y;j<Y+H;j++)for(let i=X;i<X+W;i++)base.add(idx(i,j))};
+ block(7,3,3,12);block(12,6,5,11);block(19,2,3,11);if(barrier)block(14,17,1,3);
+ const blocked=new Set();for(const n of base){let X=n%w,Y=Math.floor(n/w);for(let y=max(0,Y-inflate);y<=min(h-1,Y+inflate);y++)for(let x=max(0,X-inflate);x<=min(w-1,X+inflate);x++)if(hypot(x-X,y-Y)<=inflate)blocked.add(idx(x,y));}
+ const q=[st],last=new Map([[st,null]]);for(let i=0;i<q.length;i++){const n=q[i];if(n===goal)break;for(const [dx,dy] of [[1,0],[0,-1],[0,1],[-1,0]]){let x=n%w+dx,y=Math.floor(n/w)+dy,v=idx(x,y);if(x>=0&&x<w&&y>=0&&y<h&&!blocked.has(v)&&!last.has(v)){q.push(v);last.set(v,n)}}}
+ const X=n=>(n%w+.5)*sz,Y=n=>(Math.floor(n/w)+.5)*sz;
+ let s=grid(w*sz,h*sz,sz);for(const n of blocked)s+=rect(X(n)-6.2,Y(n)-6.2,12.4,12.4,base.has(n)?W:mx(O,26,BG),1);
+ const route=[];if(last.has(goal)){let f=goal;while(f!==null){route.push(f);f=last.get(f)}s+=path('M'+route.map(v=>`${X(v)} ${Y(v)}`).join('L'),A,2.7)}
+ for(const [n,t,c] of [[st,'起',B],[goal,'终',last.has(goal)?A:R]])s+=circ(X(n),Y(n),13,BG,c,1.7)+txt(X(n),Y(n),t,c,13);
+ return [stage(svg(w*sz,h*sz,s,'带障碍膨胀的四邻域栅格路径')),last.has(goal)?(route.length-1)*.1:0];
+}
+page('Nav2 闭环','地图上看着能走，规划器为什么绕路？','二维栅格教学模型 · 每格 0.10 m',[range('额外禁入半径',0,3,1,1,'格'),pick('通道状态','货架间可通行|封闭下方通道')],(r,x)=>{
+ let [img,dist]=mapDemo(r,x);
+ return res(half(img,stack([['定位','将激光观测与地图对齐','/map · /scan · TF',B],['规划',dist?'示意路径 '+N(dist,1)+' m':'没有连通路径',`禁入半径 ${N(r*.1,1)} m`,dist?A:R],['控制与反馈','跟踪路径，读取里程计','/cmd_vel → /odom',T]]))+key([['占用栅格',W],['额外禁入区',O],['路径',A]]),dist?'这里用四邻域最短路与硬禁入区演示净空约束。实际 Nav2 使用配置的足迹、代价层和规划插件，膨胀区不必全部禁止通行。':'禁入区截断了通道。先核对真实机器人外形、地图分辨率与障碍物位置，不要为获得路径而随意缩小安全距离。',dist?A:O);
+},['在 Tools → Robotics → Occupancy Map 设置覆盖范围、原点和有效高度，导出地图图像及匹配的 YAML。','先确认 /scan、/odom、TF 和 /clock 有效。用仿真时间启动定位和导航节点，检查 RViz 中的地图朝向与初始位姿。','依次观察全局路径、局部代价地图、速度命令和实际轮速。本图把地图边界外视为未知，未额外膨胀边界，不复刻 Nav2 算法。'],[349,338,333],'',[22,26,28]);
+
+page('数据采集','一张 RGB 和它的标签如何保持同一时刻？','Replicator · 采集与写盘',[pick('当前管线','等待渲染完成|不等待渲染|缺少语义标签|队列尚未写完'),pick('目标通道','二维框|语义分割|实例分割')],(i,j)=>{
+ const mode=[3,2,4][j],actual=i===1?-38:0;
+ const target=i===2?stage(svg(400,256,rect(0,0,400,256,BG,0)+txt(200,119,'目标缺少语义标注',O,17)+txt(200,145,'检查 prim 上的标签',M,14),'语义标注不可用')):lens(mode,actual);
+ return res(pair(`<div>${lens(0)}${note('目标布置 · 第 42 帧')}</div>`,`<div>${target}${note(['对应输出 · 第 42 帧','示例：读到上一帧的结果','无法按预期类别标注','已产生，待写盘'][i])}</div>`)+flow([['Randomizer','更新布置与光照','',B],['Annotator','从渲染结果提取标签','',i===2?O:P],['Writer',i===3?'还有待写入任务':'保存样本与元数据','',i===3?O:A]]),['固定场景后触发采集，等到渲染与写盘完成，再检查文件对。','不等待渲染时，读取结果可能落后一帧或更多。右侧仅演示一种错位，不表示固定延迟。','先给相关 Prim 赋予正确的语义标签。即使图像正常，也可能缺少想要的目标类别。','Writer 可能异步工作。脚本结束前要等待后端完成，否则最后一批文件可能还没落盘。'][i],i?O:A);
+},['通过 Tools → Replicator → Semantics Schema Editor 检查类别，用 Synthetic Data Visualizer 查看通道。','把目标 Render Product 连接 Annotator 与 Writer。用独立随机化事件控制场景，再以明确时刻触发采集。','下面是已配置场景和 Writer 的同步脚本末段。delta_time=0 用于静态采集；若需推进动态场景，另行安排物理步。'],[374,376],`import omni.replicator.core as rep\nrep.orchestrator.step(delta_time=0.0, wait_for_render=True)\nrep.orchestrator.wait_until_complete()`,[19,32]);
+page('域随机化','改变灯光或遮挡，哪些标注应该跟着变？','程序绘制示意 · 两个同类目标',[range('场景种子',1,30,1,7),pick('随机化维度','只变亮度|只变物体位置|位置与亮度',2),pick('标注类型','语义分割|实例分割',1)],(seed,k,j)=>{
+ const light=k===1?1:(seed*7)%3,shift=k===0?0:round(28*sin(seed*1.8)),front=k===0?0:round(-55+53*cos(seed*1.15));
+ return res(pair(lens(0,shift,light,front),lens(j?4:2,shift,light,front))+track([[seed,'可复现的示意编号',B],[['暗','中','亮'][light],'亮度档位',O],[j?'2 个实例':'1 种类别','箱子标注',T]])+facts([['保持配对','每次更新后从相同布置取得图像与标签。',A],['验证集','按场景或布置分组留出，避免近重复帧跨集合。',P]]),k===0?'只变亮度时，目标轮廓和像素归属应保持不变。':'前景箱体移动会改变可见区域。语义图按类别着色，实例图还需区分同一类别下的不同目标。');
+},['从固定相机、固定位置的基准图开始。一次引入一种变化，并先检查同一帧的标签是否对齐。','记录每个样本的场景标识、随机种子、资产版本和实际抽到的参数。种子相同也不保证不同引擎与硬件逐像素一致。','这里用编号确定二维布置与亮度。真实项目可在 Replicator 中随机化材质、灯光、姿态或相机参数。'],[374,376],'',[19,31]);
+page('并行环境','Isaac Lab 如何把多份仿真变成一批训练数据？','4 个环境 · 一维到点任务',[range('控制步编号',0,12,1,4),pick('动作策略','向目标移动|全部向右|维持原位')],(k,pi)=>{
+ const end=[.75,-.55,.5,-.8],start=[-.7,.1,.2,.65];let s='',w=dw,h=67,hit=0;
+ const X=x=>75+(x+1)/2*(w-106);
+ for(let i=0;i<4;i++){const dy=35+i*h,d=end[i]-start[i],sign=pi===2?0:pi===1?1:Math.sign(d),can=sign===Math.sign(d),success=can&&abs(d)<=.15*k+1e-6;const q=success?end[i]:clamp(start[i]+.15*k*sign,-1,1),err=abs(q-end[i]);hit+=success;
+ s+=rect(0,dy-29,w,58,E,8)+txt(10,dy-9,'env_'+i,B,12,'start',500,true)+txt(10,dy+10,success?'到达':'进行中',success?A:M,11,'start');
+ s+=line(X(-1),dy,X(1),dy,W,1.2)+line(X(start[i]),dy,X(q),dy,T,3)+circ(X(start[i]),dy,3,C,T)+circ(X(end[i]),dy,10,'none',A,1.6)+circ(X(q),dy,5,success?A:B,C,1.5)+txt(w-10,dy-17,'误差 '+N(err),M,11,'end');}
+ return res(svg(w,275,s,'四个独立环境的智能体和目标位置')+key([['目标圆环',A],['当前位置',B],['已移动路径',T]])+flow([['观测张量','位置、目标','[4, 2]',B],['策略输出','每环境一个动作','[4, 1]',P],['更新结果',`${hit} / 4 个已到达`,'reward · done',A]]),'Isaac Sim 提供物理与传感器，Isaac Lab 组织环境、观测、动作、奖励和重置。这里的策略是手写规则，到达后冻结，未执行神经网络训练。');
+},['约定每个教学环境的位置范围为 −1 至 1，单步最多移动 0.15，目标到达即结束。位置与目标组成两维观测。','真实任务中明确终止、超时、奖励与局部重置逻辑。区分需要重置的环境索引与仍在执行的索引。','先用单环境验证关节方向、观测单位和重置，再扩大并行数，监控显存与训练吞吐。'],[324,325],'',[34,35]);
+page('策略部署','训练得到的模型，为什么在仿真里动作不对？','6.1 · Robot Policy Examples 7.0.0',[pick('部署检查','工件与接口匹配|直接加载训练检查点|动作顺序颠倒|控制周期不符|历史观测不足')],i=>{
+ const fail=[-1,0,1,2,1][i];
+ return res(flow([['策略文件',i===1?'训练检查点未导出':'可部署的推理模型',i===1?'model_1000.pt':'policy.pt / policy.onnx',fail===0?R:B],['接口描述','观测、动作与顺序','IO_descriptors.yaml',fail===1?R:P],['环境配置','时间步、增益与执行器','env.yaml',fail===2?R:T]])+strip('示意接口 · 物理 120 Hz，训练时每 4 步决策')+checks([['输入',i===4?'只给 1 帧，示例要求连续 3 帧':'按描述组装连续 3 帧特征',i!==4],['动作',i===2?'训练顺序 [左, 右]，执行时误作 [右, 左]':'按关节名称执行映射，不能只比维度',i!==2],['策略节拍',i===3?'现在每 2 步推理，实际 60 Hz':'每 4 步推理，实际 30 Hz',i!==3]])+note('先加载工件，再按生命周期调用：spawn → initialize → step → reset / cleanup。'),['RobotPolicyRunner 按策略规范运行。先对齐训练时的执行器和后端，再比较模型效果。','训练过程的 checkpoint 不等同于部署模型。按工作流导出 TorchScript 或 ONNX 及相应配置。','动作维数相同也可能转错关节。按描述文件中的有序关节名做映射。','控制节拍翻倍会改变动作保持时间。还原训练环境的物理 dt 与 decimation。','模型依赖有序历史。确认历史的长度、拼接顺序、初始化和重置规则。'][i],i?O:A);
+},['6.1 使用 PolicySpec、PolicyArtifact 和 RobotPolicyRunner。旧 PolicyController 路径可能仍可导入，但旧类的构造会报错。','先在停止状态执行 runner.spawn()。物理启动后执行 initialize()，在每个物理 tick 调用 step(dt, command)，由策略配置处理推理节拍。','切换后端时核对模型、资产和执行器配置。图中 120 Hz、两轮和三帧是教学例子，不是出厂策略参数。'],[7,325,326],'',[15,33]);
+page('性能预算','隐藏界面以后，为什么相机仍然占用算力？','串行耗时模型 · 非硬件实测',[pick('执行方式','视口和传感器都开启|无窗口但仍采集图像|只运行物理'),range('相机数量',1,8,1,4),pick('目标采样率','15 Hz|30 Hz|60 Hz',1)],(m,n,r)=>{
+ const hz=[15,30,60][r],parts=[['物理与控制',4,B],['视口',m===0?5:0,P],['传感器',m<2?3*n*hz/60:0,T],['传输与写盘',m<2?.9*n*hz/60:0,O]],cost=parts.reduce((a,b)=>a+b[1],0),rtf=1000/60/cost,capMs=1000/60,w=dw,l=7,scale=(w-2*l)/max(24,cost*1.08);let px=l;
+ let s=txt(4,13,'每个应用更新的平均串行开销',M,12,'start')+rect(l,50,w-2*l,34,LT,5);
+ for(const [name,d,c] of parts){if(!d)continue;s+=rect(px,50,d*scale,34,mx(c,78),2);px+=d*scale;}
+ let x=l+capMs*scale;s+=line(x,35,x,105,I,1.6,'4 3')+txt(x,121,'16.67 ms',I,12)+txt(l,101,'0 ms',M,11,'start');
+ return res(svg(w,144,s,'更新开销与实时预算比较')+track(parts.map(([n,t,c])=>[N(t,1)+' ms',n,c]))+facts([['总开销',N(cost,2)+' ms / 更新',B],['理想实时率',N(rtf,2)+' ×（不设实时限速）',rtf>=1?A:O],['假设','每次推进 1/60 s。物理与控制 4 ms，视口 5 ms，每台相机每次采样与写盘共 3.9 ms。']]),m===2?'当前没有相机渲染任务，新增相机数量不会改变这份估算。':'无窗口只省去本例的视口开销。真实 RTX 渲染、物理与数据传输可并行，必须用实测时间验证，不能把估算当成硬件基准。',rtf>=1?A:O);
+},['用相同场景分别测试视口全开、无窗口但保留相机、关闭所有相机采集。先预热，再记录每秒推进的仿真时间。','分别记录设备端计算、CPU 等待、图像读回与输出写盘，避免把并行时间重复相加。','调低相机 tick_rate 后检查新帧时间戳而非只看 FPS。对批量相机采集可另行评估 TiledCameraSensor。'],[335,252,242,39],'',[4,24]);
+page('联调排错','闭环失败时，先查哪一个边界？','从可观察现象定位 · 按顺序排除',[pick('现象','车轮不动|点云只有一段|地图和激光错位|策略动作异常|数据集标签错帧'),pick('第一个异常点','第一项|第二项|第三项|三项全部通过')],(s,i)=>{
+ const branches=[
+ [['消息','/cmd_vel 有连续有效消息','核对域、类型、QoS 与实际话题名',28],['图执行','目标速度已到控制节点','检查播放节拍、向量拆分和执行线',25],['关节','车轮实际角速度已改变','核对关节名、驱动增益和力矩限制',15]],
+ [['调度','雷达按预期生成新帧','先看仿真时间有没有推进',4],['扫描','累计结果覆盖完整水平扫描','对齐 tick_rate 与 scanRateBaseHz',22],['桥接','ROS 话题收到完整扫描','检查发布节点和消息通道',28]],
+ [['时间','消息和 TF 使用同一时间基准','核对 /clock 和 use_sim_time',27],['坐标树','所有传感器帧都能连到地图','检查外参和重复变换发布',26],['标定','传感器相对底盘位置正确','复核轴方向、角度与四元数顺序',9]],
+ [['模型','导出工件能被加载','不要把训练 checkpoint 当成部署包',34],['关节','命令中的名字与实际 DOF 对齐','检查关节索引和执行方向',12],['节拍','推理和物理步比率与训练一致','复核物理 dt 和推理间隔',4]],
+ [['标注','目标 Prim 拥有正确类别','检查语义标签与实例层级',19],['采集','同帧 RGB 和标签空间一致','检查采集与等待渲染设置',31],['落盘','最后一批样本写入完成','在退出前等待 Writer 队列完成',31]]][s];
+ let body=flow(branches.map(([k,t],a)=>[k,t,a<i?'通过':a===i?'异常':'待查',a<i?T:a===i?R:D]));
+ const target=i===3?1:branches[i][3];
+ body+=strip('下一步')+node([i===3?'回到完整任务，检查实际效果':branches[i][0]+'检查',i===3?'先保留可复现的基准配置，再一次只改变一个参数。':branches[i][2],'',i===3?A:O]);
+ body+=`<div class="cross"><button data-goto="${target}">打开 ${pad(target)} · ${pages[target-1].tab}　→</button></div>`;
+ return res(body,'先验证输入，再验证处理节点，最后观察物理或输出结果。图中“通过”表示你所选的检查假设，未读取本机软件或设备。');
+},['建立只包含一个机器人和必要传感器的最小场景。记录产品与扩展版本、资产路径、物理后端和初始状态。','固定输入后，依次记录输入时间戳、目标值、实测关节状态、传感器结果与 ROS 接收结果。','找到首个偏离预期的边界，只改一个条件后复测。通过最小测试再逐步加入其他机器人、传感器和训练策略。'],[2,3,330,325],'',[1,5,6]);
+
+const STORAGE='isaac-sim-guide-610-zh-v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(STORAGE)||'{}')||{}}catch{}
+const inputs=pages.map((page,i)=>page.controls.map((c,j)=>{const v=saved.fields?.[i]?.[j];return c.play?0:(Number.isFinite(v)&&(c.items?Number.isInteger(v)&&v>=0&&v<c.items.length:v>=c.min&&v<=c.max)?v:c.v)}));
+const last=chapters.map((a,k)=>{const p=saved.last?.[k];return Number.isInteger(p)&&Math.floor(p/6)===k?p:6*k});
+let at=Number.isInteger(saved.at)&&pages[saved.at]?saved.at:0,playing=false,raf=0,oldWidth=-1;
+document.documentElement.dataset.mode=saved.mode==='day'?'day':'night';
+function persist(){try{localStorage.setItem(STORAGE,JSON.stringify({at,fields:inputs,last,mode:document.documentElement.dataset.mode}))}catch{}}
+function setArt(){
+ const w=$('diagram').clientWidth;if(w<50)return;dw=w;
+ const a=pages[at].paint(...inputs[at]);$('diagram').innerHTML=a.draw;
+ if($('finding').textContent!==a.msg)$('finding').textContent=a.msg;$('finding').style.setProperty('--tone',a.color);
+}
+function outText(v,c){const decimals=(String(c.step).split('.')[1]||'').length;return `${N(v,decimals)}${c.unit?' '+c.unit:''}`;}
+function stop(){playing=false;cancelAnimationFrame(raf);if($('run'))$('run').textContent='播放演示'}
+function animate(c){
+ if(playing){stop();persist();return;}
+ const a=inputs[at],d=pages[at].controls[c.ix];if(a[c.ix]>=c.stop-1e-5)a[c.ix]=0;
+ let start=performance.now(),initial=a[c.ix];playing=true;$('run').textContent='暂停';
+ const tick=now=>{
+   if(!playing)return;
+   const value=min(c.stop,round((initial+max(0,now-start)*.001*c.rate)/d.step)*d.step);
+   if(value!==a[c.ix]||now===start){a[c.ix]=value;$('input-'+c.ix).value=value;$('out-'+c.ix).textContent=outText(value,d);setArt()}
+   if(value>=c.stop-1e-6){stop();$('run').textContent='重新播放';persist()}else raf=requestAnimationFrame(tick);
+ };tick(start);
+}
+function mountControls(){const box=$('inputs');box.replaceChildren();box.classList.toggle('four-options',pages[at].controls.length===4);pages[at].controls.forEach((c,j)=>{
+ if(c.play){const div=document.createElement('div');div.className='transport';div.innerHTML='<button type="button" id="run" class="primary">播放演示</button><button type="button" id="rewind" class="secondary">回到起点</button>';box.append(div);$('run').onclick=()=>animate(c);$('rewind').onclick=()=>{stop();const f=$('input-'+c.ix);f.value=0;f.dispatchEvent(new Event('input'))};return;}
+ const label=document.createElement('label'),title=document.createElement('span'),field=document.createElement(c.items?'select':'input');field.setAttribute('aria-label',c.name);field.id='input-'+j;title.textContent=c.name;label.append(title,field);const val=inputs[at][j];
+ if(c.items){c.items.forEach((t,i)=>field.add(new Option(t,i)));field.value=String(val)}else{field.type='range';field.min=c.min;field.max=c.max;field.step=c.step;field.value=val;const out=document.createElement('output');out.setAttribute('for',field.id);out.id='out-'+j;out.textContent=outText(val,c);title.append(out)}
+ field.addEventListener(c.items?'change':'input',()=>{stop();inputs[at][j]=Number(field.value);if(!c.items)$('out-'+j).textContent=outText(Number(field.value),c);setArt();persist()});box.append(label);
+ });}
+function refLinks(ids){return `<div class="refs"><span>NVIDIA 6.1.0 文档</span>${ids.map(id=>`<a href="${esc(docs[id][1])}" target="_blank" rel="noopener noreferrer">${esc(docs[id][0])} ↗</a>`).join('')}</div>`}
+function navigate(n,focus=false,top=false){
+ if(!Number.isInteger(n)||!pages[n])return;
+ stop();if(!$('overview').hidden)overview(false);const prev=at;at=n;const k=Math.floor(n/6),p=pages[n];last[k]=n;
+ $('jump').value=String(n);$('compact').value=String(k);$('chapter').textContent=chapters[k][0];$('pageCount').textContent=pad(n+1)+' / '+pages.length;
+ $('prev').disabled=n===0;$('next').disabled=n===pages.length-1;
+ [...$('chapters').children].forEach((btn,i)=>btn.setAttribute('aria-current',String(k===i)));
+ const tabs=$('tabs');if(!tabs.children.length||Math.floor(prev/6)!==k){tabs.replaceChildren();for(let a=k*6;a<k*6+6;a++){const t=document.createElement('button');t.id='view-'+a;t.setAttribute('role','tab');t.setAttribute('aria-controls','panel');t.textContent=pages[a].tab;t.addEventListener('click',()=>navigate(a));tabs.appendChild(t);}}
+ [...tabs.children].forEach((t,j)=>{t.setAttribute('aria-selected',String(j===n%6));t.tabIndex=j===n%6?0:-1;});$('panel').setAttribute('aria-labelledby','view-'+n);
+ $('panel').classList.toggle('demo',p.controls.some(c=>c.play));$('question').textContent=p.title;$('tag').textContent=p.tag;mountControls();setArt();
+ $('notes').innerHTML='<ol>'+p.steps.map(t=>`<li>${esc(t)}</li>`).join('')+'</ol>'+(p.extra?code(p.extra):'')+(p.links.length?`<div class="cross">${p.links.map(q=>`<button data-goto="${q}">${pad(q)} · ${esc(pages[q-1].tab)} →</button>`).join('')}</div>`:'')+refLinks(p.refs);
+ if(n!==prev)$('practice').open=false;if(focus)$('view-'+n).focus({preventScroll:true});if(top)window.scrollTo(0,0);
+ persist();
+}
+function setup(){
+ chapters.forEach(([name,sub],i)=>{let item=document.createElement('button');item.innerHTML=`<span class="num">${pad(i+1)}</span><strong>${esc(name)}</strong><small>${esc(sub)}</small>`;item.addEventListener('click',()=>navigate(last[i],false,true));$('chapters').append(item);$('compact').add(new Option(pad(i+1)+' '+name,i));let g=document.createElement('optgroup');g.label=name;
+  pages.slice(i*6,i*6+6).forEach((v,j)=>{const n=i*6+j;g.append(new Option(`${pad(n+1)}　${v.tab}`,n))});$('jump').append(g);
+ });
+ $('jump').onchange=e=>navigate(+e.target.value,false,true);$('compact').onchange=e=>navigate(last[+e.target.value]);
+ $('next').onclick=()=>navigate(at+1);$('prev').onclick=()=>navigate(at-1);
+ $('tabs').onkeydown=e=>{const b=at-at%6;let to=({ArrowLeft:(at+5)%6,ArrowRight:(at+1)%6,Home:0,End:5})[e.key];if(to===undefined)return;e.preventDefault();navigate(b+to,true)};
+ $('theme').onclick=()=>{const r=document.documentElement;r.dataset.mode=r.dataset.mode==='night'?'day':'night';persist()};
+ $('atlasBtn').onclick=()=>overview($('overview').hidden);
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-goto]');if(b)navigate(Number(b.dataset.goto)-1,false,true)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('overview').hidden)overview(false)});
+ window.addEventListener('pagehide',()=>{stop();persist()});
+ new ResizeObserver(()=>{let nw=$('diagram').clientWidth;if(nw!==oldWidth&&nw>0){oldWidth=nw;setArt()}}).observe($('diagram'));
+ navigate(at);
+}
+function overview(show){stop();$('reader').hidden=show;$('overview').hidden=!show;$('atlasBtn').setAttribute('aria-expanded',String(show));$('atlasBtn').querySelector('span').textContent=show?'返回图解':'全景图';window.scrollTo(0,0);
+ if(!show){setArt();return;}
+ const box=(n,t,a,b,c)=>`<button class="node" data-goto="${n}" style="--tone:${c}"><strong>${t}</strong><span>${a}</span><small>${b} ↗</small></button>`;
+ const row=(els,connected=false)=>'<div class="mapline">'+els.join(connected?arrow:'')+'</div>';
+ $('bigmap').innerHTML=row([box(10,'机器人与环境资产','导入几何、关节与质量','URDF / USD',B),box(7,'OpenUSD Stage','组合场景与安装关系','Prim · Schema · Layer',P),box(2,'Kit 应用与扩展','装载模块、调度运行','SimulationApp',T)],true)+branch('时间线调度 · 物理子步更新场景状态')+row([box(16,'控制器','速度命令映射为轮速','Differential Drive',A),box(13,'物理后端','求解关节、刚体和接触','PhysX / Newton',O),box(19,'传感器输出','物理读数或 RTX 渲染','IMU · LiDAR · Camera',B)],true)+branch('观测返回算法，或进入数据管线')+row([box(25,'ROS 2 与 Nav2','感知、定位与运动命令','Bridge / ros2_control',T),box(31,'Replicator','标注、采集与写盘','Synthetic Data',P),box(33,'Isaac Lab','批量环境、训练与验证','Policy · Action',A)])+strip('闭环')+row([box(1,'输入指令 → 车体运动 → 传感器反馈 → 更新指令','查看小车在货架前停车的完整过程','打开演示',A)]);
+ $('catalog').innerHTML=chapters.map(([name],i)=>`<section><h3>${pad(i+1)}　${name}</h3>${pages.slice(i*6,i*6+6).map((p,j)=>`<button data-goto="${i*6+j+1}"><span>${pad(i*6+j+1)}</span>${esc(p.tab)}</button>`).join('')}</section>`).join('');
+}
+setup();
+
+</script>
+<script>
+(() => {
+  let lastHeight = 0;
+  const reportHeight = () => {
+    const height = Math.ceil(Math.max(
+      document.body.scrollHeight,
+      document.documentElement.scrollHeight,
+      document.documentElement.getBoundingClientRect().height
+    ));
+    if (!Number.isFinite(height) || height < 1 || height > 10000 || height === lastHeight) return;
+    lastHeight = height;
+    if (globalThis.parent !== globalThis) {
+      globalThis.parent.postMessage({ type: "isaac-sim-guide-height", height }, "*");
+    }
+  };
+  const observer = new ResizeObserver(() => requestAnimationFrame(reportHeight));
+  observer.observe(document.documentElement);
+  observer.observe(document.body);
+  window.addEventListener("load", reportHeight, { once: true });
+  window.addEventListener("resize", reportHeight);
+  reportHeight();
+})();
+</script>
+</body></html>
