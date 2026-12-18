@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- 字体 (霞鹜文楷 LXGW WenKai Webfont) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.min.css" />
+  <!-- favicon -->
+  <link rel="icon" type="image/png" href="/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="/css/style.css?v=20261122">
+
+
+  <!-- activeTitle -->
+
+  <!-- inactiveTitle -->
+
+
+  <title>DDS 中间件交互图解：从发现匹配到可靠重传</title>
+  <!-- 注入配置到全局变量 -->
+  <script>
+    window.SITE_CONFIG = {
+      root: '/',
+      activeTitle: 'DDS 中间件交互图解：从发现匹配到可靠重传',
+      inactiveTitle: 'touyoutaaa',
+      gsap: {"enable":true,"entrance_stagger":0.08,"scroll_trigger":true,"parallax":true,"hover_effect":true}
+    };
+  </script>
+
+  <!-- 引入 GSAP 核心库及 ScrollTrigger 插件 -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- 加载JS文件 -->
+
+<script src="/js/head.js"></script>
+<script src="/js/iconfont.js"></script>
+<script src="/js/header.js"></script>
+
+<meta name="generator" content="Hexo 8.1.1"><meta name="description" content="以一条温度样本为线索，串起 DDS 的 DCPS、XTypes、RTPS、发现、QoS 匹配、可靠重传与共享内存，并附 29 个交互视图。" />
+<style>
+.post-page .post-content pre.mermaid { background: #fff; color: #222; overflow-x: auto; padding: 1rem; }
+.post-page .post-content .mermaid svg { display: block; margin: auto; min-width: 640px; }
+.post-page .post-content .table-scroll { overflow-x: auto; }
+</style>
+<style>
+.dds-visualization-frame {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: clamp(700px, 82vh, 1040px);
+  margin: 1rem 0 1.5rem;
+  border: 1px solid var(--shadow-color1, rgba(0, 0, 0, .18));
+  border-radius: 12px;
+  background: #fff;
+}
+@media (max-width: 640px) {
+  .dds-visualization-frame { height: 780px; }
+}
+</style>
+</head>
+
+  <body class="">
+    <div id="swiper-container">
+  <img src="/images/hero-1920.jpg" srcset="/images/hero-960.jpg 960w, /images/hero-1920.jpg 1920w" sizes="100vw" alt="" fetchpriority="high" decoding="async" />
+  <div class="shadow"></div>
+  <div class="hero-copy">
+    <p class="hero-kicker">POST</p>
+    <h1 class="hero-title" data-typewriter="Love Life Love Coding Love You" aria-label="Love Life Love Coding Love You">
+    </h1>
+  </div>
+</div>
+    <div class="body-page-view"><div id="header-container" class="header-top">
+  <div class="logo">
+    <a href="/">
+       云辇103
+    </a>
+  </div>
+
+  <button class="menu-toggle" aria-label="Toggle Menu" aria-expanded="false">
+    <span class="line line-1"></span>
+    <span class="line line-2"></span>
+    <span class="line line-3"></span>
+  </button>
+
+  <nav class="nav-menu">
+    <ul class="nav-list">
+
+      <li>
+        <a href="/">首页</a>
+      </li>
+
+      <li>
+        <a href="/posts">文章</a>
+      </li>
+
+      <li>
+        <a href="/projects">项目</a>
+      </li>
+
+      <li>
+        <a href="/stats">统计</a>
+      </li>
+
+      <li>
+        <a href="/about">关于</a>
+      </li>
+
+    </ul>
+  </nav>
+</div>
+
+<div class="post-page">
+  <main class="post-container">
+    <article class="post-article">
+      <header class="post-header">
+        <h1 class="post-title">DDS 中间件交互图解：从发现匹配到可靠重传</h1>
+        <div class="post-meta">
+
+          <div class="meta-item">
+            <p class="post-time">2026-12-18 00:00</p>
+          </div>
+
+          <p class="meta-item">
+            <a class="post-tag-none-link" href="/tags/DDS/" rel="tag">DDS</a>
+<a class="post-tag-none-link" href="/tags/ROS2/" rel="tag">ROS2</a>
+<a class="post-tag-none-link" href="/tags/%E8%AE%A1%E7%AE%97%E6%9C%BA%E5%9F%BA%E7%A1%80/" rel="tag">计算机基础</a>
+          </p>
+
+        </div>
+      </header>
+
+      <div class="post-content"><blockquote><p>DDS 不只是“发布者把消息发给订阅者”。一条样本从应用写入到远端应用取出，中间还要经过类型化数据模型、端点发现与匹配、序列化、RTPS 报文、可靠性状态机，以及 History、WaitSet 和共享内存等运行时机制。</p></blockquote>
+<p>下面先用一条温度样本串起主要路径，再用交互图解拆开规范、发现、编码、重传和内存细节。</p>
+<p><a href="./visualization.html" target="_blank" rel="noopener noreferrer">在新标签页打开完整交互图（29 个视图）</a></p>
+<iframe class="dds-visualization-frame" src="./visualization.html" title="DDS 中间件交互图解，包含 29 个交互视图" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts"></iframe>
+<h2>一句话看懂 DDS</h2>
+<p>DDS（Data Distribution Service）提供以数据为中心的发布—订阅通信。应用通过 <strong>DataWriter</strong> 写入某个 Topic 的类型化样本，匹配的 <strong>DataReader</strong> 则从自己的接收历史中读取样本。发送端不必知道接收端的地址；中间件根据 Domain、Topic、数据类型和 QoS 发现并匹配端点，再选择合适的数据路径。</p>
+<p>可以把这条路径概括为：</p>
+<p><strong>应用写入 → Writer History → 序列化 → RTPS DATA / DATA_FRAG → 传输 → Reader History → 应用读取或取走</strong></p>
+<p>这不是每次 <code>write()</code> 都必然穿过网卡的固定流水线：同机通信可能走共享内存等优化路径；具体传输和调度也会受 DDS 实现、配置与 QoS 影响。</p>
+<h2>从温度探头到看板：先发现，再传数据</h2>
+<p>假设采集板发布 <code>RoomTemperature</code>，监控看板订阅相同主题。两边各自创建 DomainParticipant、Publisher/Subscriber 和 DataWriter/DataReader。真正开始匹配之前，参与者与端点需要先互相认识：</p>
+<ol><li><strong>SPDP 发现参与者</strong>：交换参与者标识、地址、租约等信息，让对端知道“这个 Domain 里还有谁”。</li><li><strong>SEDP 发现端点</strong>：通告 Writer/Reader 的 GUID、Topic、数据类型和 QoS 等端点元数据。</li><li><strong>本地检查兼容性</strong>：Topic 名称、类型与请求/提供的 QoS 必须满足匹配规则。发现对端不等于端点一定能通信。</li><li><strong>传送样本</strong>：匹配后，Writer 发送带有序列号和数据载荷的 RTPS 子消息；Reader 将样本放入 History，供应用通过 <code>read()</code> 或 <code>take()</code> 获取。</li></ol>
+<p>这里的“发现”是控制面，“样本交付”是数据面。理解这两条路径分开，排查“节点看得到但收不到数据”会容易很多。</p>
+<h2>可靠传输：丢了 42 号样本会发生什么</h2>
+<p>在 <code>RELIABLE</code> 模式下，Writer 通常需要在 History 中保留尚未确认的样本。Reader 通过心跳与 ACKNACK 等 RTPS 交互告知接收进度和缺失序列号；Writer 据此重发缺失数据。大样本还可能拆成 <code>DATA_FRAG</code> 分片，再由接收端重组。<code>GAP</code> 则可用于表达某些序列号不会再发送。</p>
+<p><code>BEST_EFFORT</code> 不承担同样的确认与补发成本，适合允许少量丢失且更看重时效的场景。可靠性不是“永不丢包”的魔法：History 深度、资源限制、网络中断和 Writer 生命周期等配置都会影响应用最终能观察到什么。</p>
+<h2>规范各管一层</h2>
+<p>交互图把规范族放在同一张图里，方便区分它们解决的问题：</p>
+<ul><li><strong>DCPS</strong>：应用可见的实体、Topic、实例、读写与 QoS 语义。</li><li><strong>DDS-XTypes</strong>：数据类型的描述、演进与类型兼容；图中也展示 IDL、TypeObject 与 XCDR1/XCDR2。</li><li><strong>DDSI-RTPS</strong>：对端发现、线上子消息、序列号和可靠传输交互。</li><li><strong>DDS-Security</strong>：身份认证、访问控制、加密等安全插件机制。</li><li><strong>DDS-XML</strong>：以配置文件描述类型、Domain、参与者、端点和 QoS 配置档案。</li></ul>
+<p>一个容易混淆的点：Topic 负责把名称、数据类型与 QoS 语义关联起来；具体样本如何编码成字节，则属于序列化表示。图里的报文字节视图是用于学习字段边界的构造示例，标注为 56 字节的单个 DATA，不包含 UDP/IP 头；它不是对任意实现抓包结果的承诺。</p>
+<h2>29 个视图怎样读</h2>
+<p>交互图分为五组，建议按下面顺序浏览：</p>
+<ol><li><strong>架构与协议</strong>：规范族、发布订阅示例、参与者发现、丢包重传和 RTPS 报文字节。</li><li><strong>数据模型与编码</strong>：写入路径、实例缓存、生命周期、类型演进、字节对齐与标识体系。</li><li><strong>发现与端点匹配</strong>：内置端点、匹配矩阵、QoS 协商、远端代理、安全握手和独占所有权。</li><li><strong>RTPS 可靠传输</strong>：分片重组、确认位图、GAP、多 Reader、收包解析、心跳时机与晚加入。</li><li><strong>运行时与内存</strong>：读取与取走、WaitSet 唤醒、时间策略、写入背压和共享内存。</li></ol>
+<p>初读可以只跟一条消息：<strong>先看谁发现了谁，再看 Writer 如何生成 DATA，最后看 Reader 如何确认或请求重传</strong>。需要排查实现问题时，再分别检查 Topic/类型、QoS、序列号与 History 资源。</p>
+<h2>和 ROS 2 的关系</h2>
+<p>ROS 2 常通过 RMW（ROS Middleware）抽象层接入 DDS 实现，但 ROS 2 的通信 API 不等于 DDS 规范本身，具体可用特性和行为也会受所选 RMW/DDS 实现及配置影响。把 DDS 的通用模型与某个厂商实现的优化（例如共享内存传输）区分开，能避免把实现细节误当成协议保证。</p>
+<blockquote><p>图解用于建立协议与运行时的心智模型；阅读具体系统的行为时，仍应以所用 DDS 实现的配置和官方文档为准。</p></blockquote></div>
+      <footer class="post-footer">
+        <div class="post-nav">
+          <div class="post-nav-prev"></div>
+          <div class="post-nav-next">
+            <a href="/2026/12/07/core-dumped-operating-systems/" rel="next">Core Dumped 操作系统系列</a>
+            <i class="fa fa-chevron-right"></i>
+          </div>
+        </div>
+      </footer>
+    </article>
+  </main>
+
+  <nav class="pagination">
+
+  <div class="pagination-placeholder"></div>
+
+</nav>
+
+</div>
+</div>
+    <footer class="footer-container">
+  <div class="footer-content">
+    <p class="footer-text">
+      © 2026
+      <a href="https://github.com/touyoutaaa" target="_blank">touyoutaaa</a>.
+      All Rights Reserved.
+    </p>
+  </div>
+</footer>
+
+
+    <div class="to-top">
+  <svg class="icon" aria-hidden="true">
+    <use xlink:href="#icon-arrowup"></use>
+  </svg>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const toTop = document.querySelector('.to-top');
+    if (!toTop) return;
+
+    const hasGsap = typeof gsap !== 'undefined';
+
+    if (hasGsap) {
+      // 初始隐藏状态
+      gsap.set(toTop, { opacity: 0, scale: 0.6, display: 'none' });
+
+      let isVisible = false;
+
+      window.addEventListener('scroll', function () {
+        const shouldShow = window.scrollY > window.innerHeight;
+
+        if (shouldShow && !isVisible) {
+          isVisible = true;
+          gsap.killTweensOf(toTop);
+          gsap.set(toTop, { display: 'flex' });
+          gsap.to(toTop, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.4,
+            ease: 'back.out(1.7)'
+          });
+        } else if (!shouldShow && isVisible) {
+          isVisible = false;
+          gsap.killTweensOf(toTop);
+          gsap.to(toTop, {
+            opacity: 0,
+            scale: 0.6,
+            duration: 0.3,
+            ease: 'power2.in',
+            onComplete: () => {
+              if (!isVisible) gsap.set(toTop, { display: 'none' });
+            }
+          });
+        }
+      });
+
+      // Hover 交互与磁性效果在 animation.js 中全局托管
+    } else {
+      // 优雅降级：传统滚动监听
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > window.innerHeight) {
+          toTop.style.display = 'flex';
+        } else {
+          toTop.style.display = 'none';
+        }
+      });
+    }
+
+    // 点击事件
+    toTop.addEventListener('click', function () {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      });
+    });
+  });
+</script>
+
+
+<script src="/js/animation.js"></script>
+<script src="/js/highlight.js"></script>
+<script src="/js/image-viewer.js"></script>
+<script src="/js/home-hero.js"></script>
+
+  <script type="module">
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.esm.min.mjs');
+      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'default' });
+      await mermaid.run({ querySelector: '.mermaid' });
+      document.querySelectorAll('.mermaid svg').forEach((svg) => {
+        svg.style.minWidth = `${svg.viewBox.baseVal.width}px`;
+      });
+    } catch (error) {
+      console.error('Mermaid diagrams could not be rendered.', error);
+    }
+  </script>
+  </body>
+</html>
