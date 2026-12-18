@@ -5,7 +5,48 @@
 下面先用一条温度样本串起主要路径，再用交互图解拆开规范、发现、编码、重传和内存细节。
 
 <p><a href="./visualization.html" target="_blank" rel="noopener noreferrer">在新标签页打开完整交互图（29 个视图）</a></p>
-<iframe class="dds-visualization-frame" src="./visualization.html" title="DDS 中间件交互图解，包含 29 个交互视图" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts"></iframe>
+<style>
+.dds-visualization-frame {
+  display: block;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 1000px;
+  min-height: 900px;
+  margin: 1rem 0 1.5rem;
+  border: 1px solid var(--shadow-color1, rgba(0, 0, 0, .18));
+  border-radius: 12px;
+  background: #fff;
+}
+.post-page .post-content iframe.dds-visualization-frame {
+  width: min(1800px, calc(100vw - 48px));
+  max-width: none;
+}
+@media (max-width: 640px) {
+  .dds-visualization-frame {
+    min-height: 780px;
+    border-radius: 8px;
+  }
+  .post-page .post-content iframe.dds-visualization-frame {
+    width: calc(100vw - 24px);
+  }
+}
+</style>
+<iframe class="dds-visualization-frame" src="./visualization.html" title="DDS 中间件交互图解，包含 29 个交互视图" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts" scrolling="no"></iframe>
+<script>
+(() => {
+  const frame = document.querySelector(".dds-visualization-frame");
+  if (!frame) return;
+  window.addEventListener("message", (event) => {
+    if (event.source !== frame.contentWindow || event.origin !== "null") return;
+    const data = event.data;
+    if (data?.type !== "dds-visualization-height" ||
+        typeof data.height !== "number" || !Number.isFinite(data.height) ||
+        data.height < 1 || data.height > 10000) return;
+    frame.style.height = `${Math.max(900, Math.ceil(data.height))}px`;
+  });
+})();
+</script>
 
 ## 一句话看懂 DDS
 

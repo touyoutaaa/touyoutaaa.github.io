@@ -2162,7 +2162,7 @@ html&gt;body{padding:0}&lt;/style&gt;
   --em:color-mix(in srgb,var(--viz-series-6) 55%,var(--foreground));
   --chfill:color-mix(in srgb,var(--viz-series-6) 11%,var(--background));
 }
-#dds-guide {max-width:1200px;margin:0 auto; padding:0 28px 22px; color:var(--foreground);}
+#dds-guide {width:100%;max-width:none;margin:0 auto; padding:0 28px 22px; color:var(--foreground);}
 #dds-guide [hidden] {display:none!important}
 #guide-head {display:flex;justify-content:space-between;align-items:center;gap:14px;padding:20px 0;border-bottom:1px solid var(--hair);}
 #guide-head h1 {font-size:21px;letter-spacing:.01em;line-height:1.4;display:flex;align-items:center;gap:12px;font-weight:620;}
@@ -4428,6 +4428,12 @@ window.addEventListener(&#x27;dds-load-runtime&#x27;,e=&gt;{const g=e.detail?.gl
       if (height <= 10_000) {
         const width = isShare && storage != null ? frame.clientWidth : null;
         frame.style.height = Math.ceil(height) + "px";
+        if (globalThis.parent !== globalThis) {
+          globalThis.parent.postMessage(
+            { type: "dds-visualization-height", height: Math.ceil(height) },
+            "*",
+          );
+        }
         if (isShare && storage != null) {
           const size = JSON.stringify({
             fingerprint: sizeFingerprint,
