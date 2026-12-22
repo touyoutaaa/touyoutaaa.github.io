@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- 字体 (霞鹜文楷 LXGW WenKai Webfont) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-webfont@1.7.0/style.min.css" />
+  <!-- favicon -->
+  <link rel="icon" type="image/png" href="/images/favicon-64.png">
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png">
+  <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="/css/style.css?v=20261122">
+
+
+  <!-- activeTitle -->
+
+  <!-- inactiveTitle -->
+
+
+  <title>FastDDS 笔记：实体模型、QoS、发现与安全插件</title>
+  <!-- 注入配置到全局变量 -->
+  <script>
+    window.SITE_CONFIG = {
+      root: '/',
+      activeTitle: 'FastDDS 笔记：实体模型、QoS、发现与安全插件',
+      inactiveTitle: 'touyoutaaa',
+      gsap: {"enable":true,"entrance_stagger":0.08,"scroll_trigger":true,"parallax":true,"hover_effect":true}
+    };
+  </script>
+
+  <!-- 引入 GSAP 核心库及 ScrollTrigger 插件 -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <!-- 加载JS文件 -->
+
+<script src="/js/head.js"></script>
+<script src="/js/iconfont.js"></script>
+<script src="/js/header.js"></script>
+
+<meta name="generator" content="Hexo 8.1.1"><meta name="description" content="收录 hurshi 的 FastDDS 实现笔记，覆盖 DDS 实体、QoS、发现、传输与 DDS-Security；原文发布于 2022 年，安全与配置说明按 Fast DDS 2.6 文档理解。" />
+<style>
+.post-page .post-content pre.mermaid { background: #fff; color: #222; overflow-x: auto; padding: 1rem; }
+.post-page .post-content .mermaid svg { display: block; margin: auto; min-width: 640px; }
+.post-page .post-content .table-scroll { overflow-x: auto; }
+</style>
+<style>
+.fastdds-notes-frame {
+  display: block;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 1200px;
+  min-height: 1000px;
+  margin: 1rem 0 1.5rem;
+  border: 1px solid var(--shadow-color1, rgba(0, 0, 0, .18));
+  border-radius: 12px;
+  background: #fff;
+}
+.post-page .post-content iframe.fastdds-notes-frame {
+  width: min(1500px, calc(100vw - 112px));
+  max-width: none;
+}
+@media (max-width: 640px) {
+  .fastdds-notes-frame { min-height: 820px; border-radius: 8px; }
+  .post-page .post-content iframe.fastdds-notes-frame { width: calc(100vw - 32px); }
+}
+</style>
+</head>
+
+  <body class="">
+    <div id="swiper-container">
+  <img src="/images/hero-1920.jpg" srcset="/images/hero-960.jpg 960w, /images/hero-1920.jpg 1920w" sizes="100vw" alt="" fetchpriority="high" decoding="async" />
+  <div class="shadow"></div>
+  <div class="hero-copy">
+    <p class="hero-kicker">POST</p>
+    <h1 class="hero-title" data-typewriter="Love Life Love Coding Love You" aria-label="Love Life Love Coding Love You">
+    </h1>
+  </div>
+</div>
+    <div class="body-page-view"><div id="header-container" class="header-top">
+  <div class="logo">
+    <a href="/">
+       云辇103
+    </a>
+  </div>
+
+  <button class="menu-toggle" aria-label="Toggle Menu" aria-expanded="false">
+    <span class="line line-1"></span>
+    <span class="line line-2"></span>
+    <span class="line line-3"></span>
+  </button>
+
+  <nav class="nav-menu">
+    <ul class="nav-list">
+
+      <li>
+        <a href="/">首页</a>
+      </li>
+
+      <li>
+        <a href="/posts">文章</a>
+      </li>
+
+      <li>
+        <a href="/projects">项目</a>
+      </li>
+
+      <li>
+        <a href="/stats">统计</a>
+      </li>
+
+      <li>
+        <a href="/about">关于</a>
+      </li>
+
+    </ul>
+  </nav>
+</div>
+
+<div class="post-page">
+  <main class="post-container">
+    <article class="post-article">
+      <header class="post-header">
+        <h1 class="post-title">FastDDS 笔记：实体模型、QoS、发现与安全插件</h1>
+        <div class="post-meta">
+
+          <div class="meta-item">
+            <p class="post-time">2026-12-22 00:00</p>
+          </div>
+
+          <p class="meta-item">
+            <a class="post-tag-none-link" href="/tags/FastDDS/" rel="tag">FastDDS</a>
+<a class="post-tag-none-link" href="/tags/DDS/" rel="tag">DDS</a>
+<a class="post-tag-none-link" href="/tags/ROS2/" rel="tag">ROS2</a>
+          </p>
+
+        </div>
+      </header>
+
+      <div class="post-content"><blockquote><p>这份 FastDDS 笔记以 eProsima Fast DDS 为主线，从 DDS 网络分层和实体模型讲到 QoS、发现、传输通道与安全插件。原文作者为 <strong>hurshi</strong>，发布于 2022-04-14；本地收录日期为 2026-12-01。</p></blockquote>
+<p><a href="./fastdds-notes.html#authentication" target="_blank" rel="noopener noreferrer">直接打开原笔记的「身份鉴定」章节</a> · <a href="./fastdds-notes.html" target="_blank" rel="noopener noreferrer">在新标签页打开完整笔记</a></p>
+<iframe class="fastdds-notes-frame" src="./fastdds-notes.html" title="FastDDS：Data Distribution Service 笔记（hurshi）" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts" allow="clipboard-write" scrolling="no"></iframe>
+<script>
+(() => {
+  const frame = document.querySelector(".fastdds-notes-frame");
+  if (!frame) return;
+  window.addEventListener("message", (event) => {
+    if (event.source !== frame.contentWindow || event.origin !== "null") return;
+    const data = event.data;
+    if (data?.type !== "fastdds-notes-height" ||
+        typeof data.height !== "number" || !Number.isFinite(data.height) ||
+        data.height < 1 || data.height > 100000) return;
+    const minHeight = window.matchMedia("(max-width: 640px)").matches ? 820 : 1000;
+    frame.style.height = `${Math.max(minHeight, Math.ceil(data.height))}px`;
+  });
+})();
+</script>
+<h2>从 DDS 概念到 FastDDS 实现</h2>
+<p>笔记先从 DDS 所处的网络栈位置和“全局数据空间”视角切入，再落到 FastDDS 的分层架构与实体：Domain、Partition、Publisher、Topic 等对象如何组织发布订阅。接下来转向 QoS 策略，解释可靠性、历史深度、资源限制、存活性、截止时间、所有权和分区等策略如何共同影响交付行为。</p>
+<p>在实现视角上，发现协议回答参与者和端点如何相互认识；通道层则涉及 UDP、TCP 等传输选项。读这些部分时，应把 DDS/RTPS 标准定义的交互与 FastDDS 的具体配置、版本实现区分开。</p>
+<h2>安全部分：身份鉴定、访问控制与加密</h2>
+<p>原文将 Fast DDS Security 拆为五类构建时插件：身份鉴定、访问控制、数据加密、日志和数据标签。身份鉴定章节以证书链为主线，区分共享的根证书、每个 DomainParticipant 的身份凭证、私钥，以及可选的证书吊销列表和私钥密码；随后介绍本地身份校验、远端凭证验证和发现阶段的认证握手。</p>
+<p>访问控制继续使用签名后的 <code>governance</code> 与 <code>permissions</code> 文件描述 Domain、端点和 Topic 的安全策略；加密插件负责密码学操作和受保护消息。证书和私钥属于敏感材料，示例只应用于理解流程，实际部署要按当前官方文档建立签发、保存、轮换与撤销机制。</p>
+<p>原文锚点：<a href="./fastdds-notes.html#authentication" target="_blank" rel="noopener noreferrer">身份鉴定</a>、<a href="./fastdds-notes.html#access-control" target="_blank" rel="noopener noreferrer">访问控制</a>、<a href="./fastdds-notes.html#encryption" target="_blank" rel="noopener noreferrer">数据加密</a>。</p>
+<h2>阅读边界与版本提示</h2>
+<p>这是一份注明 2022-04-14 发布、于 2026-12-01 收录的历史实现笔记。内容引用 Fast DDS 2.6.0 文档，也混合了其他时期的资料；它适合建立架构与安全插件的概念地图，不应直接当作当前版本的配置手册。部署前请核对 <a href="https://fast-dds.docs.eprosima.com/en/latest/fastdds/security/security.html" target="_blank" rel="noopener noreferrer">Fast DDS 当前 Security 文档</a>和所安装版本的说明。</p>
+<p>作者与来源已在原笔记中保留：<a href="https://hurshi.github.io/2022/04/14/dds/" target="_blank" rel="noopener noreferrer">hurshi 原文《FastDDS：Data Distribution Service 笔记》</a>。</p>
+<p>若想先建立协议级整体认识，可接着阅读 <a href="/2026/12/18/dds-middleware-interaction/">DDS 中间件交互图解</a>。</p></div>
+      <footer class="post-footer">
+        <div class="post-nav">
+          <div class="post-nav-prev"></div>
+          <div class="post-nav-next">
+            <a href="/2026/12/18/isaac-sim-6-1-guide/" rel="next">Isaac Sim 6.1 机器人仿真交互手册</a>
+            <i class="fa fa-chevron-right"></i>
+          </div>
+        </div>
+      </footer>
+    </article>
+  </main>
+
+  <nav class="pagination">
+
+  <div class="pagination-placeholder"></div>
+
+</nav>
+
+</div>
+</div>
+    <footer class="footer-container">
+  <div class="footer-content">
+    <p class="footer-text">
+      © 2026
+      <a href="https://github.com/touyoutaaa" target="_blank">touyoutaaa</a>.
+      All Rights Reserved.
+    </p>
+  </div>
+</footer>
+
+
+    <div class="to-top">
+  <svg class="icon" aria-hidden="true">
+    <use xlink:href="#icon-arrowup"></use>
+  </svg>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const toTop = document.querySelector('.to-top');
+    if (!toTop) return;
+
+    const hasGsap = typeof gsap !== 'undefined';
+
+    if (hasGsap) {
+      // 初始隐藏状态
+      gsap.set(toTop, { opacity: 0, scale: 0.6, display: 'none' });
+
+      let isVisible = false;
+
+      window.addEventListener('scroll', function () {
+        const shouldShow = window.scrollY > window.innerHeight;
+
+        if (shouldShow && !isVisible) {
+          isVisible = true;
+          gsap.killTweensOf(toTop);
+          gsap.set(toTop, { display: 'flex' });
+          gsap.to(toTop, {
+            opacity: 1,
+            scale: 1,
+            duration: 0.4,
+            ease: 'back.out(1.7)'
+          });
+        } else if (!shouldShow && isVisible) {
+          isVisible = false;
+          gsap.killTweensOf(toTop);
+          gsap.to(toTop, {
+            opacity: 0,
+            scale: 0.6,
+            duration: 0.3,
+            ease: 'power2.in',
+            onComplete: () => {
+              if (!isVisible) gsap.set(toTop, { display: 'none' });
+            }
+          });
+        }
+      });
+
+      // Hover 交互与磁性效果在 animation.js 中全局托管
+    } else {
+      // 优雅降级：传统滚动监听
+      window.addEventListener('scroll', function () {
+        if (window.scrollY > window.innerHeight) {
+          toTop.style.display = 'flex';
+        } else {
+          toTop.style.display = 'none';
+        }
+      });
+    }
+
+    // 点击事件
+    toTop.addEventListener('click', function () {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth',
+      });
+    });
+  });
+</script>
+
+
+<script src="/js/animation.js"></script>
+<script src="/js/highlight.js"></script>
+<script src="/js/image-viewer.js"></script>
+<script src="/js/home-hero.js"></script>
+
+  <script type="module">
+    try {
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.esm.min.mjs');
+      mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'default' });
+      await mermaid.run({ querySelector: '.mermaid' });
+      document.querySelectorAll('.mermaid svg').forEach((svg) => {
+        svg.style.minWidth = `${svg.viewBox.baseVal.width}px`;
+      });
+    } catch (error) {
+      console.error('Mermaid diagrams could not be rendered.', error);
+    }
+  </script>
+  </body>
+</html>
